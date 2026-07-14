@@ -81,6 +81,28 @@ Iniciar.command         # atalho macOS (cria venv na 1ª execução)
 Iniciar-Windows.bat     # atalho Windows
 ```
 # Inteli
-# Inteli
-# Inteli
-# Inteli
+Projeto feito para a InteliCamp de Julho de 2026.
+
+# Spec
+-Problema Central:
+Falta de notificação e comunicação com a vertical de marketing sobre projetos em desenvolvimento de outras verticais.
+
+-Quem usa:
+Marketing: Analists / Leads
+Others: Dev / Team Leads
+Viewers: Managers
+
+-Input:
+Registros e arquivos de projetos em desenvolvimentos da Azul.
+
+-Output:
+Dados avaliativos da necessidade de revisão da equipe de marketing.
+Notificações gradualmente respectivas a qualidade desses dados.
+
+-O que não é:
+Central de Mensagens
+Repositório completo dos projetos
+Plataforma pública
+
+-Funcionará se:
+Se o produto ter um feedback da vertical de marketing (Exemplo: Projeto aderiu a identidade visual)
