@@ -14,6 +14,7 @@ import unicodedata
 from datetime import datetime, time as dtime, timedelta
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 CLAUDE_MODEL = os.environ.get("TORRE_MODEL", "claude-sonnet-5")
 
@@ -379,10 +380,13 @@ div[data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"]:hover {
   font-size: 11px; font-weight: 600; padding: 3px 11px; letter-spacing: .2px;}
 .card-body {padding: 15px 18px 13px 18px;}
 .card-title {font-family: 'Space Grotesk', sans-serif; font-weight: 700;
-  letter-spacing: -0.3px; color: #0B2A5B; font-size: 18px; margin-bottom: 5px;}
+  letter-spacing: -0.3px; color: #0B2A5B; font-size: 18px; margin-bottom: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .card-desc {color: #47546B; font-size: 13.5px; line-height: 1.55; margin-bottom: 12px;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
-.card-meta {display: flex; align-items: center; gap: 14px; color: #6A7A93; font-size: 12.5px;}
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; height: 42px;}
+.card-meta {display: flex; align-items: center; gap: 14px; color: #6A7A93;
+  font-size: 12.5px; white-space: nowrap; overflow: hidden;}
 .card-foot {border-top: 2px dashed #DCE7F5; padding: 10px 18px; display: flex;
   justify-content: space-between; align-items: center; position: relative;}
 .card-foot::before, .card-foot::after {content: ""; position: absolute; top: -10px;
@@ -576,8 +580,10 @@ div[role="radiogroup"] label[data-selected="true"] p {color: #fff;}
   padding: 11px 14px; margin-top: 10px; font-size: 13px; color: #47546B; line-height: 1.55;}
 
 /* direção: severity dot, KPI, bars */
-.sevdot {width: 12px; height: 12px; border-radius: 50%; display: inline-block;
-  border: 2px solid #fff; box-shadow: 0 0 0 1px #DCE7F5; vertical-align: middle;}
+.sevdot {width: 17px; height: 17px; min-width: 17px; border-radius: 50%;
+  display: inline-block; border: 2.5px solid #fff;
+  box-shadow: 0 0 0 1.5px #C9DFF6, 0 2px 6px rgba(11,42,91,.18);
+  vertical-align: middle;}
 .bignum {font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px;
   letter-spacing: -1.5px; color: #0B2A5B; line-height: 1;}
 .bar-row {display: flex; align-items: center; margin-bottom: 7px;}
@@ -641,6 +647,31 @@ div[role="radiogroup"] label {background: #EAF3FE; border-color: #D7E7FA;}
 ::-webkit-scrollbar-thumb {background: #B7CFF0;}
 .empty {border-color: #C9DFF6; background: #F8FBFF;}
 
+/* ── painel: KPI + tiles em grade travada (sempre alinhados) ────────── */
+.kpi-grid {display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 14px;
+  align-items: stretch;}
+.kpi-hero {grid-row: 1 / span 2; display: flex; flex-direction: column;
+  justify-content: center; text-align: center;
+  background: linear-gradient(135deg, #EFF6FF 0%, #E2EEFE 100%);
+  border: 1px solid #CBE0F9; border-radius: 18px; padding: 18px 22px;}
+.kpi-grid .stat {display: flex; flex-direction: column; justify-content: center;}
+
+/* ── mais azul ainda ────────────────────────────────────────────────── */
+.stApp::before {content: ""; position: fixed; top: 0; left: 0; right: 0; height: 5px;
+  background: linear-gradient(90deg, #072452, #0A5BC4 40%, #009FE0 75%, #35C7F0);
+  z-index: 99999; pointer-events: none;}
+.stButton > button {background: #F5FAFF; border-color: #C9DFF6;}
+.badge {background: #E3F0FE; border-color: #BBD9F8; color: #0A5BC4;}
+div[role="radiogroup"] label[data-selected="true"] {
+  background: linear-gradient(135deg, #0A5FC7, #0E86D8); border-color: #0A5FC7;
+  box-shadow: 0 3px 10px rgba(10,95,199,.30);}
+.stat .sl {color: #1B6FE0; font-weight: 600;}
+.daysep span {color: #7FA8D9;}
+div[data-testid="stExpander"] summary {background: #F2F8FF;
+  border-radius: 13px 13px 0 0;}
+.card-strip {background: linear-gradient(90deg, #DEEDFE 0%, #F0F7FF 100%);}
+.userchip {border-color: #C9DFF6;}
+
 /* ── responsivo: o mesmo céu em qualquer janela ─────────────────────── */
 .block-container {padding-left: clamp(16px, 4.5vw, 64px);
   padding-right: clamp(16px, 4.5vw, 64px);}
@@ -658,6 +689,8 @@ div[data-baseweb="tab-list"]::-webkit-scrollbar {display: none;}
   .bar-label {width: 108px; min-width: 108px; font-size: 11.5px;}
   .meet-card {flex-wrap: wrap;}
   .block-container {padding-top: .8rem;}
+  .kpi-grid {grid-template-columns: 1fr 1fr;}
+  .kpi-hero {grid-column: 1 / -1; grid-row: auto; min-height: 150px;}
 }
 @media (max-width: 640px) {
   .hero h1 {font-size: 20px !important;}
@@ -1875,7 +1908,7 @@ def view_home():
               f'<div class="card-strip"><span class="card-code">✈ {esc(p["id"])}</span>'
               f'<span class="badge">{esc(p["vertical"])}</span></div>'
               f'<div class="card-body">'
-              f'<div class="card-title">{esc(p["title"])}</div>'
+              f'<div class="card-title" title="{esc(p["title"])}">{esc(p["title"])}</div>'
               f'<div class="card-desc">{esc(p["desc"])}</div>'
               f'<div class="card-meta">{avatar_stack(p["collaborators"])}'
               f'<span>💬 {msgs}</span><span>📎 {len(p["files"])}</span>{obj_meta}</div></div>'
@@ -1893,10 +1926,28 @@ def view_home():
 # ─────────────────────────────────────────────────────────────────────────────
 
 def view_project(p):
-    c_back, c_head = st.columns([0.6, 5])
+    can_edit = (CURRENT_USER == p["created_by"]
+                or role_of(CURRENT_USER) == "direcao")
+    c_back, _sp, c_edit = st.columns([0.6, 4.1, 0.9])
     if c_back.button("←  Projetos", key="back"):
         st.session_state.view = "home"
         st.rerun()
+    if can_edit:
+        with c_edit.popover("✏️ Editar", use_container_width=True):
+            st.caption("Só quem criou o projeto e a direção podem editar.")
+            with st.form(f"edit_{p['id']}", border=False):
+                nt = st.text_input("Nome do projeto", value=p["title"],
+                                   max_chars=80, key=f"edt_{p['id']}")
+                nd = st.text_area("Descrição", value=p["desc"], height=90,
+                                  max_chars=400, key=f"edd_{p['id']}")
+                if st.form_submit_button("Salvar alterações", type="primary",
+                                         use_container_width=True):
+                    if nt.strip():
+                        p["title"], p["desc"] = nt.strip(), nd.strip()
+                        st.toast("Projeto atualizado. ✏️", icon="✅")
+                        st.rerun()
+                    else:
+                        st.toast("O nome não pode ficar vazio.", icon="⚠️")
 
     H(f'<div class="ws-head"><div style="display:flex;justify-content:space-between;'
       f'align-items:flex-start;flex-wrap:wrap;gap:10px;">'
@@ -2553,34 +2604,31 @@ def view_painel():
     pend = sum(1 for n in st.session_state.notifications
                if n["kind"] == "invite" and n["status"] == "pending")
 
-    k1, k2 = st.columns([1.6, 3])
-    with k1:
-        H(f'<div class="torre-hero" style="text-align:center;">'
-          f'<div class="bignum">{pct_mkt}%</div>'
-          f'<div style="color:#33415C;font-weight:600;font-size:13.5px;margin-top:6px;">'
-          f'dos projetos com marketing a bordo</div>'
-          f'<div class="note" style="margin-top:3px;">{len(with_mkt)} de {len(projs)} '
-          f'projetos — o KPI que muda o jogo: marca antes da decisão</div></div>')
-    with k2:
-        s1, s2 = st.columns(2)
-        with s1:
-            H(f'<div class="stat"><div class="sl">🎫 Projetos ativos</div>'
-              f'<div class="sv">{len(projs)}</div>'
-              f'<div class="sn">{len({p["vertical"] for p in projs})} verticais</div></div>')
-            st.write("")
-            H(f'<div class="stat"><div class="sl">📡 Achados do radar</div>'
-              f'<div class="sv">{len(finds)}</div>'
-              f'<div class="sn">{len(cols_f)} colisão(ões) · {addressed} endereçado(s) '
-              f'com reunião</div></div>')
-        with s2:
-            H(f'<div class="stat"><div class="sl">✅ Objetivos concluídos</div>'
-              f'<div class="sv">{pct_obj}%</div>'
-              f'<div class="sn">{obj_done} de {len(all_objs)} na plataforma</div></div>')
-            st.write("")
-            H(f'<div class="stat"><div class="sl">📹 Reuniões · 🔔 Convites</div>'
-              f'<div class="sv">{len(all_meets)} · {pend}</div>'
-              f'<div class="sn">{len(held)} realizadas, {len(with_ata)} com ata · '
-              f'{pend} convite(s) pendente(s)</div></div>')
+    n_col = len(cols_f)
+    col_txt = f"{n_col} colisão" if n_col == 1 else f"{n_col} colisões"
+    held_txt = f"{len(held)} realizada" + ("" if len(held) == 1 else "s")
+    pend_txt = f"{pend} pendente" + ("" if pend == 1 else "s")
+    verts_n = len({p["vertical"] for p in projs})
+    H(f'<div class="kpi-grid">'
+      f'<div class="kpi-hero">'
+      f'<div class="bignum">{pct_mkt}%</div>'
+      f'<div style="color:#33415C;font-weight:600;font-size:13.5px;margin-top:6px;">'
+      f'dos projetos com marketing a bordo</div>'
+      f'<div class="note" style="margin-top:3px;">{len(with_mkt)} de {len(projs)} '
+      f'projetos — o KPI que muda o jogo: marca antes da decisão</div></div>'
+      f'<div class="stat"><div class="sl">🎫 Projetos ativos</div>'
+      f'<div class="sv">{len(projs)}</div>'
+      f'<div class="sn">{verts_n} vertica{"l" if verts_n == 1 else "is"}</div></div>'
+      f'<div class="stat"><div class="sl">✅ Objetivos concluídos</div>'
+      f'<div class="sv">{pct_obj}%</div>'
+      f'<div class="sn">{obj_done} de {len(all_objs)} na plataforma</div></div>'
+      f'<div class="stat"><div class="sl">📡 Achados do radar</div>'
+      f'<div class="sv">{len(finds)}</div>'
+      f'<div class="sn">{col_txt} · {addressed} com reunião marcada</div></div>'
+      f'<div class="stat"><div class="sl">📹 Reuniões · 🔔 Convites</div>'
+      f'<div class="sv">{len(all_meets)} · {pend}</div>'
+      f'<div class="sn">{held_txt} · {len(with_ata)} com ata · convites: {pend_txt}'
+      f'</div></div></div>')
     st.write("")
 
     c1, c2 = st.columns([1.15, 1])
@@ -2591,7 +2639,7 @@ def view_painel():
         rows = sorted(counts.items(), key=lambda x: -x[1])
         mx = max((v for _, v in rows), default=1)
         bars = "".join(
-            f'<div class="bar-row" title="{esc(v)}: {n} projeto(s)">'
+            f'<div class="bar-row" title="{esc(v)}: {n} projeto{"" if n == 1 else "s"}">'
             f'<div class="bar-label">{esc(v)}</div>'
             f'<div class="bar-track"><div class="bar-fill" '
             f'style="width:{max(4, round(n / mx * 100))}%;"></div>'
@@ -2891,6 +2939,26 @@ if "projects" not in st.session_state:
         seed_state()
         save_data()
 st.session_state.setdefault("view", "home")
+
+
+def scroll_top_on_nav():
+    """Streamlit keeps scroll position across reruns; jump to the top
+    whenever the user lands on a different page (not on in-page actions)."""
+    key = f"{st.session_state.get('user')}|{st.session_state.get('view')}"
+    if st.session_state.get("_scroll_key") != key:
+        st.session_state["_scroll_key"] = key
+        # Streamlit restores the previous scroll position after the rerun,
+        # so fire twice (after its restore) and make the markup unique per
+        # navigation so the component always remounts and re-executes.
+        components.html(
+            f"<!-- {html.escape(key)} --><script>"
+            "const s = () => {const m = window.parent.document.querySelector("
+            "'section[data-testid=\"stMain\"]');"
+            "if (m) m.scrollTo({top: 0, behavior: 'instant'});};"
+            "setTimeout(s, 80); setTimeout(s, 380);</script>", height=0)
+
+
+scroll_top_on_nav()
 
 if not st.session_state.get("user"):
     view_login()
