@@ -1,0 +1,17 @@
+# segredos — NUNCA subir
+.streamlit/secrets.toml
+
+# ambiente e caches locais
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# estado local da demo (o servidor recria do zero com as seeds)
+torre_data.json
+
+# backup congelado local — não faz parte do deploy
+FullyFunc/
+
+# config local do Claude Code (permissões desta máquina)
+.claude/settings.local.json
