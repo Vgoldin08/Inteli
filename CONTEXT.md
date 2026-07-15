@@ -209,9 +209,15 @@ project = {id "AZ-001", title, vertical, desc, created_by, created_at,
   in `.claude/launch.json` (it also contains an unrelated `geometry-dash` entry — a side
   experiment; ignore it for Torre work).
 - Theme in `.streamlit/config.toml`. Deps: `requirements.txt` (streamlit, pandas, anthropic).
-- Version control: **none** — git was intentionally removed at the user's request
-  (2026-07-14). If you ever re-init a repo, ignore `.venv/`, `__pycache__/` and
-  `.streamlit/secrets.toml` — API keys must never be committed.
+- Version control: git **re-initialized 2026-07-15 for deployment** (it had been
+  intentionally removed on 2026-07-14). `.gitignore` excludes `.venv/`, `__pycache__/`,
+  `.streamlit/secrets.toml` (NEVER commit keys), `torre_data.json`, `FullyFunc/` and
+  `.claude/settings.local.json`. Deploy target: **Render** web service (start command
+  `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`, key via
+  `ANTHROPIC_API_KEY` env var, Python pinned by `.python-version` = 3.12) with a custom
+  domain — full walkthrough in `DEPLOY.md`. Vercel was ruled out (no long-running
+  Python/WebSocket processes). Server filesystem is ephemeral → torre_data.json reseeds
+  on each deploy/restart (desired for the demo).
 
 ## 10. Gotchas for agents editing this code
 
