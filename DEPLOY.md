@@ -9,27 +9,31 @@ O repositório git local já está pronto (segredos fora, dependências pinadas,
 
 ---
 
-## Passo 1 — Subir para o GitHub (~10 min)
+## Passo 1 — Enviar para o GitHub (repo `Vgoldin08/Inteli`) (~5 min)
 
-**Caminho A — terminal (recomendado, resolve autenticação de vez):**
+O repositório local já está pronto e conectado ao `Inteli` (o histórico antigo foi
+absorvido — o push é simples, sem force). Só falta autenticar, **uma vez**:
 
-```bash
-brew install gh
-gh auth login          # escolha GitHub.com → HTTPS → Login with a web browser
-cd ~/Desktop/camp
-gh repo create torre-controle-azul --private --source=. --push
-```
+**Caminho A — GitHub Desktop (recomendado, sem tokens):**
+1. Baixe em `desktop.github.com`, abra e faça **Sign in** com o navegador.
+2. *File → Add Local Repository…* → escolha `~/Desktop/camp`.
+3. Clique **Push origin**. Pronto.
 
-**Caminho B — sem terminal:** crie o repositório em `github.com/new` (privado),
-depois *uploading an existing file* e arraste o conteúdo da pasta. Atenção:
-pressione `Cmd+Shift+.` no Finder para ver as pastas ocultas `.streamlit/` e
-arrastar o `config.toml` junto. **NUNCA envie `.streamlit/secrets.toml`, `.venv/`
-ou `torre_data.json`.**
+**Caminho B — Terminal + token:**
+1. Crie um token em `github.com/settings/tokens` (*Generate new token (classic)*,
+   escopo `repo`).
+2. No Terminal: `cd ~/Desktop/camp && git push -u origin main`
+   → usuário: `Vgoldin08` · senha: **cole o token**. O macOS guarda no Keychain
+   para as próximas vezes.
+
+> O repo `Inteli` é **público** — o código fica visível (sem problema: os segredos
+> estão fora dele). Se preferir, mude para privado em *Settings → Danger Zone →
+> Change visibility*; o Render funciona igual.
 
 ## Passo 2 — Criar o serviço no Render (~10 min)
 
 1. Crie conta em **dashboard.render.com** (pode entrar com o GitHub).
-2. **New → Web Service** → conecte o repositório `torre-controle-azul`.
+2. **New → Web Service** → conecte o repositório `Vgoldin08/Inteli` (branch `main`).
 3. Configure:
    - **Runtime:** Python 3 (detecta sozinho; a versão vem do `.python-version`)
    - **Build command:** `pip install -r requirements.txt`
