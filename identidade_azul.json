@@ -1,0 +1,42 @@
+{
+  "empresa": "Azul Linhas Aéreas — protótipo acadêmico (identidade inspirada, dados não oficiais)",
+  "missao": "Conectar o Brasil com segurança, pontualidade e um atendimento apaixonado — tornando a aviação acessível a cidades que ninguém mais atende.",
+  "historia": [
+    "Fundada em 2008 por David Neeleman; primeiro voo em dezembro de 2008",
+    "Nasceu para servir cidades brasileiras mal atendidas, com malha fortemente regional",
+    "Hub principal em Viracopos (Campinas), com bases espalhadas pelo interior do país",
+    "Criou o programa de fidelidade de pontos e a operadora de turismo Azul Viagens",
+    "Expandiu para logística expressa aproveitando a capilaridade da malha aérea",
+    "Cultura de serviço reconhecida — tripulação e atendimento como marca registrada"
+  ],
+  "valores": [
+    "Segurança em primeiro lugar, sempre",
+    "Paixão por servir o cliente",
+    "Simplicidade e eficiência operacional",
+    "Inovação com propósito",
+    "Brasilidade e vocação regional",
+    "Sustentabilidade e responsabilidade com as comunidades"
+  ],
+  "negocios_core": [
+    "Aviação comercial de passageiros (doméstica e internacional)",
+    "Pacotes e turismo (Azul Viagens: hotéis, resorts, experiências)",
+    "Logística e cargas apoiadas na malha aérea",
+    "Fidelidade e parcerias (pontos, clubes, cartões co-branded, B2B)",
+    "Experiência do cliente e canais digitais (app, autoatendimento)",
+    "TI & Digital a serviço da operação e da jornada de viagem"
+  ],
+  "fora_do_negocio": [
+    "Produção agrícola e agronegócio (plantar/colher não é negócio de companhia aérea)",
+    "Mineração, energia e commodities",
+    "Construção civil e empreendimentos imobiliários",
+    "Serviços financeiros além de cartões/pontos ligados à fidelidade",
+    "Qualquer frente sem conexão clara com viagem, logística aérea, fidelidade ou experiência do passageiro"
+  ],
+  "prioridades_2026": [
+    "Pacotes e ocupação do Verão 2027 (Nordeste como vitrine)",
+    "Crescimento da fidelização B2B e das parcerias de pontos",
+    "Digitalização do autoatendimento no app",
+    "Eficiência da malha logística Norte/Nordeste"
+  ],
+  "diretriz_para_anil": "Ao diagnosticar qualquer projeto, avalie ADERÊNCIA À IDENTIDADE além da execução: um projeto tecnicamente impecável, mas fora dos negócios core ou em conflito com os valores acima, é ALERTA VERMELHO (ex.: um programa bem estruturado para colher milho continua sendo alerta — por que a Azul colheria milho?). Nomeie o conflito com franqueza, cite o valor ou negócio violado e recomende validação com a direção antes de qualquer novo recurso. Projetos aderentes não precisam de menção à identidade."
+}

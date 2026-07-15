@@ -133,6 +133,20 @@ Next steps: see **ROADMAP.md** — 5 stages, ALL before Friday: 1 radar entre pr
     UI labels it "demonstração (sem transcrição real nesta etapa)".
   - `claude_finding(f)` — radar deep-dive `{analise, impacto, recomendacao}`; max_tokens 1400.
   - `claude_briefing()` — direção briefing over `platform_context()`; max_tokens 2500.
+  - **Brand knowledge base (2026-07-15):** `identidade_azul.json` at the repo root
+    (deployed with the app — do NOT gitignore) holds the company's mission, history,
+    values, core businesses, out-of-scope examples and diagnosis directive.
+    `brand_context()` injects it into `build_context()` (chat/overview/ata),
+    `platform_context()` (briefing) and `claude_finding()` — prepended BEFORE the char
+    cap so it never gets truncated. `OVERVIEW_SCHEMA` gained a required nullable
+    `alerta_estrategico` field: overview + briefing prompts fill it when a project
+    conflicts with the identity (e.g. a well-run corn-harvest program at an airline →
+    red flag). UI: red "🚩 ALERTA DE ESTRATÉGIA" strip in the Torre tab and in
+    `render_briefing`; `project_severity()` returns red "fora da estratégia (Anil)"
+    when the cached overview carries the alert (drives direção dots + painel sort).
+    Live-verified: corn project flagged twice consistently; legit project (AZ-002)
+    produced `null` — no false positive. Local fallback engine does NOT do strategy
+    fit (AI-tier feature by design).
     ⚠️ max_tokens were RAISED after a real bug: at 1000 the briefing JSON hit the cap and
     truncated mid-string → `JSONDecodeError` → silent fallback. Don't lower them.
 - **Every call falls back silently** to the deterministic engine on ANY failure:

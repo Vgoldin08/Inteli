@@ -19,7 +19,10 @@ trabalha dentro do projeto em seis abas:
 ## A IA é de verdade (com fallback que nunca quebra)
 
 **Anil** é o nome da IA da Torre na interface. Por baixo, com uma chave da API Anthropic,
-ele roda o **Claude** (`claude-sonnet-5`) de verdade:
+ele roda o **Claude** (`claude-sonnet-5`) de verdade — e conhece a identidade da empresa
+(`identidade_azul.json`: missão, história, valores, negócios core): um projeto impecável
+de colheita de milho ainda leva 🚩 alerta vermelho, porque milho não é negócio de
+companhia aérea.
 
 - **Chat do projeto** — respostas geradas por IA com o contexto real (conversas, arquivos,
   objetivos, reuniões), com histórico de conversa;

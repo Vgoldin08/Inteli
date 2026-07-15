@@ -1237,6 +1237,38 @@ def _client():
     return anthropic.Anthropic(api_key=get_api_key(), timeout=30.0, max_retries=1)
 
 
+BRAND_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "identidade_azul.json")
+
+
+def _load_brand():
+    try:
+        with open(BRAND_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+BRAND = _load_brand()
+
+
+def brand_context():
+    """Company identity block injected into every AI diagnosis — so a
+    well-run corn harvest still raises a red flag at an airline."""
+    if not BRAND:
+        return ""
+    return ("<identidade_da_empresa>\n"
+            f"Empresa: {BRAND['empresa']}\n"
+            f"Missão: {BRAND['missao']}\n"
+            "História: " + " · ".join(BRAND["historia"]) + "\n"
+            "Valores: " + "; ".join(BRAND["valores"]) + "\n"
+            "Negócios core: " + "; ".join(BRAND["negocios_core"]) + "\n"
+            "FORA do negócio (alerta): " + "; ".join(BRAND["fora_do_negocio"]) + "\n"
+            "Prioridades 2026: " + "; ".join(BRAND["prioridades_2026"]) + "\n"
+            f"Diretriz de diagnóstico: {BRAND['diretriz_para_anil']}\n"
+            "</identidade_da_empresa>")
+
+
 def build_context(p):
     """Compact, capped text snapshot of the whole project for prompting."""
     L = [f"PROJETO {p['id']} — {p['title']} (vertical {p['vertical']})",
@@ -1268,7 +1300,7 @@ def build_context(p):
              if c["connected"]]
     L.append("\nFERRAMENTAS CONECTADAS AO PROJETO: "
              + (", ".join(tools) if tools else "nenhuma ainda (aba Conexões)"))
-    return "\n".join(L)[:9000]
+    return brand_context() + "\n\n" + "\n".join(L)[:9000]
 
 
 TORRE_SYSTEM = (
@@ -1279,7 +1311,9 @@ TORRE_SYSTEM = (
     "Regras: responda sempre em português do Brasil, tom caloroso e direto, no máximo ~120 "
     "palavras, use • para listas. Baseie-se EXCLUSIVAMENTE no contexto; se a informação não "
     "estiver lá, diga isso com naturalidade e sugira onde registrá-la no projeto. Nunca "
-    "invente pessoas, decisões, datas ou arquivos.\n\n<contexto_do_projeto>\n{ctx}\n"
+    "invente pessoas, decisões, datas ou arquivos. Considere a identidade da empresa "
+    "(história, valores, negócios core) ao avaliar o projeto: se algo estiver fora da "
+    "estratégia, diga com franqueza.\n\n<contexto_do_projeto>\n{ctx}\n"
     "</contexto_do_projeto>")
 
 
@@ -1303,8 +1337,9 @@ OVERVIEW_SCHEMA = {
         "resumo": {"type": "string"},
         "observacoes": {"type": "array", "items": {"type": "string"}},
         "proximo_passo": {"type": "string"},
+        "alerta_estrategico": {"type": ["string", "null"]},
     },
-    "required": ["resumo", "observacoes", "proximo_passo"],
+    "required": ["resumo", "observacoes", "proximo_passo", "alerta_estrategico"],
     "additionalProperties": False,
 }
 
@@ -1317,11 +1352,15 @@ def claude_overview(p):
         messages=[{"role": "user", "content":
                    "Gere a visão executiva deste projeto: 'resumo' (3 a 4 frases sobre "
                    "andamento e clima do projeto), 'observacoes' (exatamente 3 apontamentos "
-                   "acionáveis e específicos, citando pessoas/itens reais do contexto) e "
-                   "'proximo_passo' (a única coisa mais importante a fazer agora)."}])
+                   "acionáveis e específicos, citando pessoas/itens reais do contexto), "
+                   "'proximo_passo' (a única coisa mais importante a fazer agora) e "
+                   "'alerta_estrategico' (null se o projeto adere à identidade e aos "
+                   "negócios da empresa; senão, 1-2 frases diretas nomeando o conflito "
+                   "com a estratégia/valores — mesmo que a execução esteja impecável)."}])
     data = json.loads(next(b.text for b in msg.content if b.type == "text"))
     return {"resumo": data["resumo"], "observacoes": data["observacoes"][:3],
             "proximo_passo": data["proximo_passo"],
+            "alerta_estrategico": data.get("alerta_estrategico"),
             "via": "claude", "ts": datetime.now()}
 
 
@@ -1545,7 +1584,8 @@ def claude_finding(f):
         output_config={"format": {"type": "json_schema", "schema": FINDING_SCHEMA}},
         messages=[{"role": "user", "content":
                    "Você é a Torre, a IA de gestão de marca de uma companhia aérea "
-                   "(protótipo; dados fictícios). O radar detectou um achado entre "
+                   "(protótipo; dados fictícios).\n" + brand_context() +
+                   "\nO radar detectou um achado entre "
                    f"projetos.\nTipo: {f['type']} · Título: {f['title']}\nProjetos:\n"
                    + "\n".join(ctx) +
                    "\n\nResponda em português: 'analise' (2-3 frases citando os projetos "
@@ -1566,11 +1606,13 @@ def analysts_on(p):
 
 
 def project_severity(p, findings=None):
-    """(color, label) from active radar findings involving the project."""
+    """(color, label) from radar findings + Anil's strategy alert."""
     findings = active_findings() if findings is None else findings
     mine = [f for f in findings if p["id"] in f["projects"]]
     if any(f["type"] == "colisao" for f in mine):
         return "#B3261E", "🔴 colisão ativa no radar"
+    if (p.get("ai_overview") or {}).get("alerta_estrategico"):
+        return "#B3261E", "🔴 fora da estratégia (Anil)"
     if mine:
         return "#E8A317", "🟡 sinergia apontada no radar"
     return "#1E7A46", "🟢 sem achados no radar"
@@ -1607,7 +1649,7 @@ def platform_context():
     pend = sum(1 for n in st.session_state.notifications
                if n["kind"] == "invite" and n["status"] == "pending")
     L.append(f"Convites pendentes na plataforma: {pend}.")
-    return "\n".join(L)[:8000]
+    return brand_context() + "\n\n" + "\n".join(L)[:8000]
 
 
 def claude_briefing():
@@ -1620,11 +1662,15 @@ def claude_briefing():
                    "para a direção com base no panorama abaixo. Responda em português: "
                    "'resumo' (3-4 frases: panorama geral, maior risco, maior oportunidade), "
                    "'observacoes' (exatamente 3 apontamentos acionáveis citando projetos e "
-                   "pessoas reais), 'proximo_passo' (a ação mais importante agora).\n\n"
-                   + platform_context()}])
+                   "pessoas reais), 'proximo_passo' (a ação mais importante agora) e "
+                   "'alerta_estrategico' (null se o portfólio adere à identidade da "
+                   "empresa; senão, 1-2 frases nomeando qual projeto foge da estratégia "
+                   "e por quê).\n\n" + platform_context()}])
     data = json.loads(next(b.text for b in msg.content if b.type == "text"))
     return {"resumo": data["resumo"], "observacoes": data["observacoes"][:3],
-            "proximo_passo": data["proximo_passo"], "via": "claude", "ts": datetime.now()}
+            "proximo_passo": data["proximo_passo"],
+            "alerta_estrategico": data.get("alerta_estrategico"),
+            "via": "claude", "ts": datetime.now()}
 
 
 def local_briefing():
@@ -1665,6 +1711,13 @@ def render_briefing(where):
     """The direção 'request AI' block — shown on home and on the painel."""
     br = st.session_state.get("briefing")
     if br:
+        if br.get("alerta_estrategico"):
+            H(f'<div style="background:#FDF4F3;border-left:4px solid #B3261E;'
+              f'border-radius:12px;padding:12px 16px;margin-bottom:10px;">'
+              f'<div style="color:#B3261E;font-weight:700;font-size:12.5px;'
+              f'letter-spacing:.4px;">🚩 ALERTA DE ESTRATÉGIA · apontado por Anil</div>'
+              f'<div class="fdetail" style="margin-top:3px;">'
+              f'{esc(br["alerta_estrategico"])}</div></div>')
         via = "por Anil" if br["via"] == "claude" else "por regras locais"
         obs = "".join(f'<div class="insight"><span style="font-size:15px;">✨</span>'
                       f'<span>{esc(t)}</span></div>' for t in br["observacoes"])
@@ -1880,6 +1933,13 @@ def view_project(p):
               f'<div class="fdetail"><b>{esc(f["title"])}.</b> '
               f'{esc(f["recommendation"])} <i>({esc(hint)})</i></div></div>')
         ov = p.get("ai_overview")
+        if ov and ov.get("alerta_estrategico"):
+            H(f'<div style="background:#FDF4F3;border-left:4px solid #B3261E;'
+              f'border-radius:12px;padding:12px 16px;margin-bottom:10px;">'
+              f'<div style="color:#B3261E;font-weight:700;font-size:12.5px;'
+              f'letter-spacing:.4px;">🚩 ALERTA DE ESTRATÉGIA · apontado por Anil</div>'
+              f'<div class="fdetail" style="margin-top:3px;">'
+              f'{esc(ov["alerta_estrategico"])}</div></div>')
         if ov:
             H(f'<div class="torre-hero">'
               f'<span class="torre-chip">✨ VISÃO DA TORRE · por Anil · '
