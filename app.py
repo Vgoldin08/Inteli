@@ -2327,6 +2327,24 @@ def _proj_tokens(p):
     return {w for w in words if w not in PAIR_STOPWORDS}
 
 
+# Termos claramente fora dos negócios da Azul (espelham o fora_do_negocio de
+# identidade_azul.json). Determinístico: um projeto que os cita é alerta
+# vermelho no painel ANTES mesmo de alguém perguntar ao Anil — é o momento
+# "por que a Azul colheria milho?" da demo, visível de cara.
+OFF_STRATEGY_TERMS = {
+    "milho", "milharal", "colheita", "colher", "plantio", "plantar", "safra",
+    "lavoura", "cultivo", "sementes", "hectare", "hectares", "agricola",
+    "agricultura", "agronegocio", "mineracao", "minerio", "imobiliario",
+    "petroleo", "commodities", "arrendar", "arrendados",
+}
+
+
+def strategy_misfit(p):
+    """True se o projeto foge dos negócios core da Azul (regra determinística;
+    exige 2+ sinais para não dar falso positivo em projetos legítimos)."""
+    return len(OFF_STRATEGY_TERMS & _proj_tokens(p)) >= 2
+
+
 def _proj_entities(p):
     """Multi-word capitalized sequences ≈ partner names, keyed by first two words."""
     found = re.findall(
@@ -2488,8 +2506,8 @@ def project_severity(p, findings=None):
     mine = [f for f in findings if p["id"] in f["projects"]]
     if any(f["type"] == "colisao" for f in mine):
         return "#B3261E", "🔴 colisão ativa no radar"
-    if (p.get("ai_overview") or {}).get("alerta_estrategico"):
-        return "#B3261E", "🔴 fora da estratégia (Anil)"
+    if strategy_misfit(p) or (p.get("ai_overview") or {}).get("alerta_estrategico"):
+        return "#B3261E", "🔴 fora da estratégia da marca"
     if mine:
         return "#E8A317", "🟡 sinergia apontada no radar"
     return "#1E7A46", "🟢 sem achados no radar"
@@ -2977,13 +2995,20 @@ def view_project(p):
               f'<div class="fdetail"><b>{esc(f["title"])}.</b> '
               f'{esc(f["recommendation"])} <i>({esc(hint)})</i></div></div>')
         ov = p.get("ai_overview")
-        if ov and ov.get("alerta_estrategico"):
+        ai_alert = ov.get("alerta_estrategico") if ov else None
+        # faixa vermelha: o parecer do Anil quando existe; senão, o aviso
+        # determinístico (aparece de cara, sem precisar gerar a visão)
+        if ai_alert or strategy_misfit(p):
+            src = "apontado por Anil" if ai_alert else "detectado pela Torre"
+            body = (ai_alert if ai_alert else
+                    "Este projeto parece fora dos negócios core da Azul — aviação, "
+                    "viagens, logística aérea, fidelidade e experiência do cliente. "
+                    "Gere a visão com Anil para o parecer completo.")
             H(f'<div style="background:#FDF4F3;border-left:4px solid #B3261E;'
               f'border-radius:12px;padding:12px 16px;margin-bottom:10px;">'
               f'<div style="color:#B3261E;font-weight:700;font-size:12.5px;'
-              f'letter-spacing:.4px;">🚩 ALERTA DE ESTRATÉGIA · apontado por Anil</div>'
-              f'<div class="fdetail" style="margin-top:3px;">'
-              f'{esc(ov["alerta_estrategico"])}</div></div>')
+              f'letter-spacing:.4px;">🚩 ALERTA DE ESTRATÉGIA · {src}</div>'
+              f'<div class="fdetail" style="margin-top:3px;">{esc(body)}</div></div>')
         if ov:
             H(f'<div class="torre-hero">'
               f'<span class="torre-chip">✨ VISÃO DA TORRE · por Anil · '
