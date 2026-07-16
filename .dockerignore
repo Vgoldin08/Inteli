@@ -1,0 +1,13 @@
+# nunca dentro da imagem
+.streamlit/secrets.toml
+torre_data.json
+
+# lixo local
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.git/
+.claude/
+FullyFunc/
+archive/

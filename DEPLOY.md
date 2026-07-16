@@ -71,6 +71,44 @@ Ideias: `torreazul.app` · `torredecontroleazul.com.br` · `torreazul.tech`.
 
 ---
 
+## Servidor em São Paulo — Fly.io (opcional, ~R$ 1/dia)
+
+O Render não tem região no Brasil (o app roda em Oregon → ~200 ms por interação).
+Para a apresentação, o **Fly.io na região GRU (São Paulo)** deixa a interface
+instantânea. Cobra **por segundo de máquina ligada** (~US$ 0,19/dia nesta
+configuração) e você destrói tudo depois com um comando. `Dockerfile`, `fly.toml`
+(região `gru`, sempre acordado) e `.dockerignore` já estão no repositório.
+
+```bash
+# 1. instalar o CLI (sem Homebrew)
+curl -L https://fly.io/install.sh | sh
+
+# 2. criar conta (abre o navegador; pede cartão — cobrança por uso)
+fly auth signup            # ou: fly auth login
+
+# 3. na pasta do projeto: subir
+cd ~/Desktop/camp
+fly launch --copy-config --no-deploy   # aceita o app "torre-controle-azul"
+fly deploy
+
+# 4. ligar o Anil (cole SUA chave)
+fly secrets set ANTHROPIC_API_KEY=sk-ant-SUACHAVE
+
+# 5. abrir
+fly open        # https://torre-controle-azul.fly.dev
+```
+
+Se o nome `torre-controle-azul` já existir no Fly, troque a linha `app = ...`
+no `fly.toml` (ex.: `torre-azul-vicente`) e repita o `fly deploy`.
+
+**Depois da apresentação (encerrar a cobrança):**
+
+```bash
+fly apps destroy torre-controle-azul -y
+```
+
+O Render pode ficar no ar como reserva (é grátis) ou ser suspenso no painel.
+
 ## No dia da apresentação
 
 - **Free tier dorme:** abra o site ~5 min antes de apresentar para acordá-lo.
