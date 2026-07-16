@@ -738,7 +738,7 @@ def _proj(pid, title, vertical, desc, creator, collabs, days_ago,
 
 def seed_state():
     ss = st.session_state
-    ss.pcounter = 16
+    ss.pcounter = 26
     ss.view = "home"
     ss.findings_meta = {}
     ss.briefing = None
@@ -1240,6 +1240,199 @@ def seed_state():
                ("Validar manual com as seis verticais", "Sandra Oliveira",
                 "pendente")],
               conns={"figma": {"connected": True, "detail": "Marca • Azul 3.0"}}),
+        _proj("AZ-016", "Sala VIP Recife", "Experiência do Cliente",
+              "Nova sala VIP no terminal de Recife: 400 m², gastronomia regional "
+              "e acesso pelas tarifas superiores e convites corporativos.",
+              "Renata Farias",
+              ["Renata Farias", "Pedro Sanches", "Bianca Melo"], 14,
+              [_msg("Renata Farias", "Planta aprovada pela concessionária do "
+                    "aeroporto — obra pode começar em agosto. 🏗️", 66),
+               _msg("Pedro Sanches", "Sugestão: cardápio assinado por chef "
+                    "pernambucano, vira história pra imprensa local.", 23)],
+              [("planta-sala-vip-recife.pdf", 3_900_000, "Renata Farias", 64)],
+              [("Aprovar planta com a concessionária", "Renata Farias",
+                "concluído"),
+               ("Fechar operador de gastronomia regional", "Renata Farias",
+                "em andamento"),
+               ("Definir critérios de acesso", "Pedro Sanches", "pendente"),
+               ("Projetar sinalização e ambientação", "Bianca Melo", "pendente")],
+              meetings=[{"id": "M-01", "title": "Kickoff da obra com a construtora",
+                         "when": (now + timedelta(days=6)).replace(
+                             hour=14, minute=0, second=0, microsecond=0),
+                         "attendees": ["Renata Farias", "Bianca Melo"],
+                         "link": "meet.google.com/vip-rec-216", "ai": True,
+                         "created_by": "Renata Farias"}]),
+        _proj("AZ-017", "Colheita de Milho Safra 2027", "Malha & Rotas",
+              "Programa completo para plantio, colheita e escoamento de milho em "
+              "terrenos arrendados ao lado de aeroportos regionais: maquinário, "
+              "cronograma de safra e contrato com a Cooperativa Vale Dourado.",
+              "Otávio Ramos",
+              ["Otávio Ramos", "Agrônomo Consultor"], 5,
+              [_msg("Otávio Ramos", "Os terrenos ao lado das pistas regionais "
+                    "estão ociosos — arrendando para milho, viram receita na "
+                    "entressafra da malha. Cronograma de plantio fechado. 🌽", 36),
+               _msg("Agrônomo Consultor", "Solo analisado: produtividade estimada "
+                    "de 9,5 t/ha. Maquinário da cooperativa disponível a partir "
+                    "de setembro.", 12)],
+              [("cronograma-safra-2027.xlsx", 720_000, "Otávio Ramos", 34),
+               ("analise-solo-terrenos.pdf", 2_600_000, "Agrônomo Consultor", 11)],
+              [("Arrendar terrenos junto aos aeroportos regionais", "Otávio Ramos",
+                "concluído"),
+               ("Analisar solo e produtividade esperada", "Agrônomo Consultor",
+                "concluído"),
+               ("Assinar contrato com a Cooperativa Vale Dourado", "Otávio Ramos",
+                "em andamento"),
+               ("Comprar sementes e insumos da safra", None, "pendente"),
+               ("Planejar escoamento da colheita", None, "pendente")]),
+        _proj("AZ-018", "Bagagem Rastreada ao Vivo", "TI & Digital",
+              "Rastreamento da mala em tempo real no app, do despacho à esteira, "
+              "com notificação a cada etapa e alerta de conexão apertada.",
+              "Tiago Alves",
+              ["Tiago Alves", "Caio Nogueira"], 13,
+              [_msg("Tiago Alves", "Leitores instalados em Campinas e Recife — "
+                    "cobertura de 60% dos volumes já no piloto. 🧳", 58),
+               _msg("Caio Nogueira", "Tela de trajeto da mala no app em revisão; "
+                    "notificação de esteira sai nesta sprint.", 16)],
+              [("cobertura-leitores.xlsx", 480_000, "Tiago Alves", 55)],
+              [("Instalar leitores em Campinas e Recife", "Tiago Alves",
+                "concluído"),
+               ("Publicar tela de trajeto no app", "Caio Nogueira", "concluído"),
+               ("Ativar notificações por etapa", "Caio Nogueira", "em andamento"),
+               ("Expandir leitores para mais 6 bases", None, "pendente")],
+              conns={"github": {"connected": True, "detail": "azul/bagagem-live"}}),
+        _proj("AZ-019", "Voos Noturnos Amazônia", "Malha & Rotas",
+              "Frequências noturnas para capitais da Amazônia com apoio do "
+              "Instituto Rio Negro: conectividade regional e carga essencial "
+              "no porão.",
+              "Otávio Ramos",
+              ["Otávio Ramos", "Marina Costa"], 6,
+              [_msg("Otávio Ramos", "Slots noturnos aprovados em Manaus e Belém. "
+                    "Falta fechar o acordo de carga essencial com o Instituto.", 30),
+               _msg("Marina Costa", "História linda pra marca: o voo que leva "
+                    "vacina de dia vira o que traz açaí de madrugada. 📝", 10)],
+              [("estudo-slots-noturnos.pdf", 1_100_000, "Otávio Ramos", 28)],
+              [("Garantir slots noturnos em Manaus e Belém", "Otávio Ramos",
+                "concluído"),
+               ("Fechar acordo com o Instituto Rio Negro", "Otávio Ramos",
+                "em andamento"),
+               ("Planejar narrativa da rota para imprensa", "Marina Costa",
+                "em andamento"),
+               ("Precificar carga essencial no porão", None, "pendente")]),
+        _proj("AZ-020", "Parceria Locadoras de Carro", "Azul Viagens",
+              "Reserva de carro junto com o voo: integração com a RodaLivre "
+              "Locadora, tarifa combinada e retirada expressa no desembarque.",
+              "Fernanda Rocha",
+              ["Fernanda Rocha", "Juliana Prado", "Caio Nogueira"], 3,
+              [_msg("Fernanda Rocha", "RodaLivre topou balcão expresso nos 5 "
+                    "maiores destinos de lazer. Contrato em revisão. 🚗", 18),
+               _msg("Juliana Prado", "Testei o fluxo concorrente: nosso combo "
+                    "voo+carro pode fechar em 2 telas, contra 6 deles.", 8)],
+              [("contrato-rodalivre-minuta.docx", 540_000, "Fernanda Rocha", 17)],
+              [("Fechar contrato com a RodaLivre Locadora", "Fernanda Rocha",
+                "concluído"),
+               ("Desenhar fluxo de reserva em 2 telas", "Juliana Prado",
+                "em andamento"),
+               ("Integrar disponibilidade em tempo real", "Caio Nogueira",
+                "pendente"),
+               ("Definir comunicação do lançamento", None, "pendente")]),
+        _proj("AZ-021", "Copa do Nordeste 2027", "Marketing",
+              "Patrocínio da Copa do Nordeste: marca no gramado, aeronave "
+              "adesivada com os times finalistas e ação de embarque nos jogos "
+              "decisivos, com a Liga Nordeste de Futebol.",
+              "Camila Duarte",
+              ["Camila Duarte", "Pedro Sanches", "Marina Costa"], 9,
+              [_msg("Camila Duarte", "Proposta da Liga Nordeste recebida: cota "
+                    "master com aeronave adesivada. Avaliando contrapartidas. ⚽", 48),
+               _msg("Marina Costa", "Levantei o alcance das últimas 3 edições — "
+                    "audiência cresceu 25% ao ano. Números no drive.", 20)],
+              [("proposta-cota-master.pdf", 2_300_000, "Camila Duarte", 45),
+               ("alcance-edicoes-anteriores.xlsx", 610_000, "Marina Costa", 19)],
+              [("Analisar proposta de cota master", "Camila Duarte", "concluído"),
+               ("Levantar alcance das edições anteriores", "Marina Costa",
+                "concluído"),
+               ("Negociar contrapartidas de mídia", "Camila Duarte",
+                "em andamento"),
+               ("Orçar adesivagem da aeronave", "Pedro Sanches", "pendente")],
+              meetings=[{"id": "M-01", "title": "Negociação com a Liga Nordeste",
+                         "when": (now + timedelta(days=2)).replace(
+                             hour=16, minute=30, second=0, microsecond=0),
+                         "attendees": ["Camila Duarte", "Pedro Sanches"],
+                         "link": "meet.google.com/cpn-lig-221", "ai": True,
+                         "created_by": "Camila Duarte"}]),
+        _proj("AZ-022", "E-mail Pós-Voo Inteligente", "Marketing",
+              "Régua de comunicação pós-voo: agradecimento personalizado, "
+              "pesquisa curta e sugestão do próximo destino conforme o perfil "
+              "de viagem.",
+              "Camila Duarte",
+              ["Camila Duarte", "Rafael Lima"], 4,
+              [_msg("Camila Duarte", "Hoje o cliente não recebe nada depois do "
+                    "voo. Começamos simples: obrigado + pesquisa + 1 sugestão.", 24),
+               _msg("Rafael Lima", "Rascunhei 3 variações de assunto — teste A/B "
+                    "pronto pra rodar no primeiro disparo. ✉️", 7)],
+              [("regua-pos-voo-v1.pdf", 890_000, "Rafael Lima", 6)],
+              [("Definir os 3 momentos da régua", "Camila Duarte", "concluído"),
+               ("Escrever variações para teste A/B", "Rafael Lima",
+                "em andamento"),
+               ("Integrar dados de destino no disparo", None, "pendente"),
+               ("Medir abertura e conversão do piloto", "Rafael Lima",
+                "pendente")]),
+        _proj("AZ-023", "Frota Verde — SAF", "Azul Logística",
+              "Uso de combustível sustentável de aviação nos voos cargueiros: "
+              "acordo de fornecimento, certificação e selo verde para clientes "
+              "corporativos.",
+              "Carlos Menezes",
+              ["Carlos Menezes", "Jurídico Logística"], 16,
+              [_msg("Carlos Menezes", "Fornecedor de SAF confirmou volume para "
+                    "10% dos voos cargueiros em 2027. Certificação em análise. 🌱",
+                    72),
+               _msg("Carlos Menezes", "Clientes corporativos perguntam do selo "
+                    "verde toda semana — isso vira argumento comercial forte.", 26)],
+              [("acordo-saf-minuta.pdf", 1_700_000, "Carlos Menezes", 70)],
+              [("Garantir volume de SAF para 2027", "Carlos Menezes", "concluído"),
+               ("Obter certificação da operação", "Carlos Menezes",
+                "em andamento"),
+               ("Criar selo verde para clientes corporativos", None, "pendente"),
+               ("Precificar o adicional sustentável", None, "pendente")]),
+        _proj("AZ-024", "Boas-vindas de Novos Membros", "Azul Fidelidade",
+              "Jornada de boas-vindas dos primeiros 90 dias: e-mails de "
+              "ativação, tour guiado no app e meta de primeira utilização em "
+              "até 30 dias.",
+              "Beatriz Nunes",
+              ["Beatriz Nunes", "Rafael Lima"], 8,
+              [_msg("Beatriz Nunes", "40% dos novos membros nunca fazem a "
+                    "primeira utilização — a jornada ataca exatamente isso.", 40),
+               _msg("Rafael Lima", "Tour guiado do app escrito; teste com 12 "
+                    "clientes na quinta. 📱", 14)],
+              [("jornada-90-dias.pdf", 1_200_000, "Beatriz Nunes", 38)],
+              [("Mapear os 3 momentos de abandono", "Beatriz Nunes", "concluído"),
+               ("Escrever tour guiado do app", "Rafael Lima", "concluído"),
+               ("Rodar teste com clientes reais", "Rafael Lima", "em andamento"),
+               ("Automatizar régua de ativação", None, "pendente")]),
+        _proj("AZ-025", "Manutenção Preditiva com IA", "TI & Digital",
+              "Sensores da frota alimentando modelos de predição de falhas: "
+              "manutenção antes da quebra e menos cancelamentos por "
+              "indisponibilidade de aeronave.",
+              "Tiago Alves",
+              ["Tiago Alves", "Lucas Ferreira"], 18,
+              [_msg("Tiago Alves", "Modelo piloto previu 3 das 4 últimas trocas "
+                    "de componente com 12 dias de antecedência. 📈", 80),
+               _msg("Lucas Ferreira", "Pipeline de telemetria estável; próximo "
+                    "passo é o alerta direto para a equipe de manutenção.", 21)],
+              [("resultados-modelo-piloto.pdf", 2_000_000, "Tiago Alves", 78)],
+              [("Treinar modelo com histórico de falhas", "Tiago Alves",
+                "concluído"),
+               ("Estabilizar pipeline de telemetria", "Lucas Ferreira",
+                "em andamento"),
+               ("Criar alerta para a equipe de manutenção", "Lucas Ferreira",
+                "pendente"),
+               ("Medir cancelamentos evitados no trimestre", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Revisão do modelo com a manutenção",
+                         "when": (now + timedelta(days=7)).replace(
+                             hour=9, minute=0, second=0, microsecond=0),
+                         "attendees": ["Tiago Alves", "Lucas Ferreira"],
+                         "link": "meet.google.com/mnt-prd-225", "ai": True,
+                         "created_by": "Tiago Alves"}],
+              conns={"github": {"connected": True, "detail": "azul/preditiva"}}),
     ]
     # Seed one pending invite so the notification flow demos out of the box
     ss.ncounter = 1
