@@ -713,11 +713,32 @@ def _msg(author, text, hours_ago):
             "ts": datetime.now() - timedelta(hours=hours_ago)}
 
 
+def _proj(pid, title, vertical, desc, creator, collabs, days_ago,
+          msgs, files, objs, meetings=None, conns=None):
+    """Compact seed-project builder (files: (name, size, by, hours_ago);
+    objs: (title, owner, status))."""
+    return {
+        "id": pid, "title": title, "vertical": vertical, "desc": desc,
+        "created_by": creator,
+        "created_at": datetime.now() - timedelta(days=days_ago),
+        "collaborators": collabs,
+        "channels": {"geral": msgs},
+        "files": [{"name": n, "size": s, "by": b,
+                   "ts": datetime.now() - timedelta(hours=h)}
+                  for n, s, b, h in files],
+        "objectives": [{"id": i + 1, "title": t, "owner": o, "status": stt}
+                       for i, (t, o, stt) in enumerate(objs)],
+        "meetings": meetings or [],
+        "torre_chat": [],
+        "connectors": {**default_connectors(), **(conns or {})},
+    }
+
+
 
 
 def seed_state():
     ss = st.session_state
-    ss.pcounter = 7
+    ss.pcounter = 16
     ss.view = "home"
     ss.findings_meta = {}
     ss.briefing = None
@@ -824,9 +845,11 @@ def seed_state():
                  "by": "Fernanda Rocha", "ts": datetime.now() - timedelta(days=2)},
             ],
             "objectives": [
-                {"id": 1, "title": "Mapear os benefícios mais valorizados pelas agências",
+                {"id": 1, "title": "Consolidar a pesquisa de trade do ano passado",
+                 "owner": "Juliana Prado", "status": "concluído"},
+                {"id": 2, "title": "Mapear os benefícios mais valorizados pelas agências",
                  "owner": "Juliana Prado", "status": "em andamento"},
-                {"id": 2, "title": "Definir tiers e mecânica de pontos do clube",
+                {"id": 3, "title": "Definir tiers e mecânica de pontos do clube",
                  "owner": "Fernanda Rocha", "status": "pendente"},
             ],
             "meetings": [],
@@ -863,9 +886,11 @@ def seed_state():
                  "by": "Carlos Menezes", "ts": datetime.now() - timedelta(days=1)},
             ],
             "objectives": [
-                {"id": 1, "title": "Fechar contrato de armazenagem com a rede Mar Azul",
+                {"id": 1, "title": "Validar capacidade de armazenagem dos anexos em Recife",
+                 "owner": "Carlos Menezes", "status": "concluído"},
+                {"id": 2, "title": "Fechar contrato de armazenagem com a rede Mar Azul",
                  "owner": "Carlos Menezes", "status": "em andamento"},
-                {"id": 2, "title": "Mapear rotas last-mile Recife e Natal",
+                {"id": 3, "title": "Mapear rotas last-mile Recife e Natal",
                  "owner": "Carlos Menezes", "status": "pendente"},
             ],
             "meetings": [],
@@ -900,9 +925,11 @@ def seed_state():
                  "by": "Carlos Menezes", "ts": datetime.now() - timedelta(days=2)},
             ],
             "objectives": [
-                {"id": 1, "title": "Definir mecânica de pontos e tiers",
+                {"id": 1, "title": "Levantar volume mensal dos 20 maiores embarcadores",
+                 "owner": "Carlos Menezes", "status": "concluído"},
+                {"id": 2, "title": "Definir mecânica de pontos e tiers",
                  "owner": "Carlos Menezes", "status": "em andamento"},
-                {"id": 2, "title": "Avaliar plataformas de fidelidade",
+                {"id": 3, "title": "Avaliar plataformas de fidelidade",
                  "owner": "Juliana Prado", "status": "pendente"},
             ],
             "meetings": [],
@@ -941,7 +968,7 @@ def seed_state():
                 {"id": 1, "title": "Benchmark de benefícios da concorrência",
                  "owner": "Rafael Lima", "status": "em andamento"},
                 {"id": 2, "title": "Levantar cláusulas de marca no contrato atual",
-                 "owner": None, "status": "pendente"},
+                 "owner": "Rafael Lima", "status": "concluído"},
                 {"id": 3, "title": "Definir novos tiers do cartão",
                  "owner": "Beatriz Nunes", "status": "pendente"},
             ],
@@ -983,9 +1010,11 @@ def seed_state():
                  "by": "Bianca Melo", "ts": datetime.now() - timedelta(hours=4)},
             ],
             "objectives": [
-                {"id": 1, "title": "Protótipo navegável do novo fluxo",
+                {"id": 1, "title": "Mapear as jornadas atuais de remarcação na central",
+                 "owner": "Renata Farias", "status": "concluído"},
+                {"id": 2, "title": "Protótipo navegável do novo fluxo",
                  "owner": "Bianca Melo", "status": "em andamento"},
-                {"id": 2, "title": "Definir copy das telas de remarcação",
+                {"id": 3, "title": "Definir copy das telas de remarcação",
                  "owner": None, "status": "pendente"},
             ],
             "meetings": [],
@@ -996,6 +1025,221 @@ def seed_state():
                 "figma": {"connected": True, "detail": "Time Experiência"},
             },
         },
+    ]
+    now = datetime.now()
+    ss.projects += [
+        _proj("AZ-007", "Wi-Fi a Bordo 2.0", "Experiência do Cliente",
+              "Upgrade da conectividade em voo com a NetSky Telecom: streaming "
+              "liberado, portal de bordo novo e patrocínio nas rotas de lazer.",
+              "Renata Farias",
+              ["Renata Farias", "Lucas Ferreira", "Pedro Sanches"], 9,
+              [_msg("Renata Farias", "Piloto da NetSky aprovado em 3 aeronaves — "
+                    "métricas de uso começam a chegar semana que vem. 📶", 46),
+               _msg("Pedro Sanches", "Roteiro de comunicação de bordo pronto; "
+                    "falta validar o tom com a direção.", 22),
+               _msg("Lucas Ferreira", "Portal de bordo: protótipo carrega em 1,8s "
+                    "no teste em solo. Meta é ficar abaixo de 2s em voo.", 5)],
+              [("piloto-netsky-resultados.pdf", 1_900_000, "Renata Farias", 40),
+               ("roteiro-comunicacao-bordo.docx", 320_000, "Pedro Sanches", 21)],
+              [("Fechar escopo do piloto com a NetSky Telecom", "Renata Farias",
+                "concluído"),
+               ("Aprovar identidade do portal de bordo", "Pedro Sanches",
+                "concluído"),
+               ("Medir consumo de banda por rota", "Lucas Ferreira", "em andamento"),
+               ("Definir plano de expansão da frota", "Renata Farias", "pendente"),
+               ("Negociar patrocínio nas rotas de lazer", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Checkpoint do piloto NetSky",
+                         "when": (now + timedelta(days=1)).replace(
+                             hour=11, minute=0, second=0, microsecond=0),
+                         "attendees": ["Renata Farias", "Lucas Ferreira"],
+                         "link": "meet.google.com/wfi-brd-207", "ai": True,
+                         "created_by": "Renata Farias"}],
+              conns={"gcal": {"connected": True,
+                              "detail": "Agenda • Experiência do Cliente"}}),
+        _proj("AZ-008", "Check-in em 1 Toque", "TI & Digital",
+              "Novo check-in do app: um toque, documento salvo e assento "
+              "sugerido pelo histórico. Meta de 70% dos embarques pelo app.",
+              "Tiago Alves",
+              ["Tiago Alves", "Lucas Ferreira", "Bianca Melo", "Marina Costa"], 12,
+              [_msg("Tiago Alves", "Squad formada. Primeira sprint foca no fluxo "
+                    "de documento salvo — é onde o funil mais quebra hoje.", 70),
+               _msg("Bianca Melo", "Protótipo do toque único testado com 8 "
+                    "clientes: 7 completaram sem ajuda. 🎯", 30),
+               _msg("Marina Costa", "Comunicação do lançamento: sugiro campanha "
+                    "focada em quem viaja a trabalho — são 60% dos check-ins.", 8)],
+              [("fluxo-checkin-v2.fig", 2_200_000, "Bianca Melo", 28),
+               ("funil-checkin-atual.xlsx", 760_000, "Tiago Alves", 65)],
+              [("Mapear funil atual de check-in", "Tiago Alves", "concluído"),
+               ("Testar protótipo com clientes reais", "Bianca Melo", "concluído"),
+               ("Implementar documento salvo com biometria", "Lucas Ferreira",
+                "em andamento"),
+               ("Definir campanha de lançamento", "Marina Costa", "pendente"),
+               ("Homologar com a operação de aeroportos", None, "pendente")],
+              conns={"github": {"connected": True, "detail": "azul/checkin-app"}}),
+        _proj("AZ-009", "Rota Inverno Serra Gaúcha", "Malha & Rotas",
+              "Voos extras para a temporada de inverno na Serra Gaúcha, em "
+              "parceria com a Serra Parques Turismo: frequências, horários e "
+              "pacote de divulgação regional.",
+              "Otávio Ramos",
+              ["Otávio Ramos", "Marina Costa", "Caio Nogueira"], 7,
+              [_msg("Otávio Ramos", "Estudo de demanda fechado: procura 40% acima "
+                    "do inverno passado. Proposta é dobrar frequências em julho.", 44),
+               _msg("Marina Costa", "Serra Parques Turismo topou co-produzir o "
+                    "material de divulgação — reunião com eles na sexta.", 12)],
+              [("estudo-demanda-inverno.pdf", 1_500_000, "Otávio Ramos", 42)],
+              [("Fechar estudo de demanda da temporada", "Otávio Ramos",
+                "concluído"),
+               ("Aprovar malha extra com a operação", "Otávio Ramos",
+                "em andamento"),
+               ("Co-produzir divulgação com a Serra Parques", "Marina Costa",
+                "em andamento"),
+               ("Publicar voos extras no site", "Caio Nogueira", "pendente")],
+              meetings=[{"id": "M-01",
+                         "title": "Alinhamento com a Serra Parques Turismo",
+                         "when": (now + timedelta(days=4)).replace(
+                             hour=9, minute=30, second=0, microsecond=0),
+                         "attendees": ["Otávio Ramos", "Marina Costa"],
+                         "link": "meet.google.com/srr-gch-209", "ai": True,
+                         "created_by": "Otávio Ramos"}]),
+        _proj("AZ-010", "Cadeia Fria Farma", "Azul Logística",
+              "Transporte refrigerado de medicamentos com a BioFrio "
+              "Distribuidora: contêineres validados, rastreio de temperatura "
+              "ponta a ponta e SLA dedicado.",
+              "Carlos Menezes",
+              ["Carlos Menezes", "Juliana Prado", "Bianca Melo"], 10,
+              [_msg("Carlos Menezes", "Homologação térmica dos contêineres "
+                    "aprovada no laboratório da BioFrio. Próximo passo é o voo "
+                    "de validação. 🧊", 50),
+               _msg("Juliana Prado", "Material comercial para farmacêuticas em "
+                    "rascunho — foco em confiabilidade, não em preço.", 16)],
+              [("homologacao-termica.pdf", 2_800_000, "Carlos Menezes", 48)],
+              [("Homologar contêineres refrigerados", "Carlos Menezes",
+                "concluído"),
+               ("Executar voo de validação com carga real", "Carlos Menezes",
+                "em andamento"),
+               ("Fechar SLA com a BioFrio Distribuidora", None, "pendente"),
+               ("Produzir material comercial do serviço", "Juliana Prado",
+                "pendente")],
+              conns={"jira": {"connected": True,
+                              "detail": "logistica.atlassian.net"}}),
+        _proj("AZ-011", "Campanha Dia dos Pais 2026", "Marketing",
+              "Campanha nacional do Dia dos Pais: filme de 30s, mídia digital "
+              "segmentada e ativação nos aeroportos com embarque surpresa.",
+              "Camila Duarte",
+              ["Camila Duarte", "Pedro Sanches", "Marina Costa"], 8,
+              [_msg("Camila Duarte", "Conceito aprovado: 'quem te levou longe "
+                    "merece ir junto'. Produtora começa segunda. 🎬", 55),
+               _msg("Pedro Sanches", "Plano de mídia digital fechado em 3 praças; "
+                    "falta só a verba da ativação nos aeroportos.", 27),
+               _msg("Marina Costa", "Roteiro do filme na v2 — encurtei a abertura "
+                    "e o embarque surpresa ganhou mais tempo de tela.", 9)],
+              [("conceito-dia-dos-pais.pptx", 4_600_000, "Camila Duarte", 52),
+               ("plano-midia-digital.xlsx", 540_000, "Pedro Sanches", 26)],
+              [("Aprovar conceito criativo da campanha", "Camila Duarte",
+                "concluído"),
+               ("Fechar plano de mídia digital", "Pedro Sanches", "concluído"),
+               ("Produzir filme de 30s", "Marina Costa", "em andamento"),
+               ("Orçar ativação nos aeroportos", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Aprovação do conceito criativo",
+                         "when": (now - timedelta(days=1)).replace(
+                             hour=15, minute=0, second=0, microsecond=0),
+                         "attendees": ["Camila Duarte", "Pedro Sanches",
+                                       "Marina Costa"],
+                         "link": "meet.google.com/dps-cmp-211", "ai": True,
+                         "created_by": "Camila Duarte"},
+                        {"id": "M-02", "title": "PPM com a produtora",
+                         "when": (now + timedelta(days=3)).replace(
+                             hour=10, minute=30, second=0, microsecond=0),
+                         "attendees": ["Camila Duarte", "Marina Costa"],
+                         "link": "meet.google.com/dps-ppm-212", "ai": True,
+                         "created_by": "Camila Duarte"}]),
+        _proj("AZ-012", "NPS em Tempo Real", "Experiência do Cliente",
+              "Pesquisa de satisfação no desembarque direto no app, com painel "
+              "ao vivo por rota e alerta para a equipe de aeroporto quando a "
+              "nota despenca.",
+              "Renata Farias",
+              ["Renata Farias", "Bianca Melo"], 6,
+              [_msg("Renata Farias", "Hoje o NPS chega com 45 dias de atraso — "
+                    "a meta é saber a nota do voo antes do cliente sair do "
+                    "aeroporto.", 33),
+               _msg("Bianca Melo", "Push de pesquisa disparando 10 min após o "
+                    "pouso no ambiente de testes. ✅", 7)],
+              [("prototipo-painel-nps.fig", 1_300_000, "Bianca Melo", 6)],
+              [("Definir pergunta única e escala da pesquisa", "Renata Farias",
+                "concluído"),
+               ("Disparar push pós-pouso no ambiente de testes", "Bianca Melo",
+                "em andamento"),
+               ("Construir painel ao vivo por rota", "Bianca Melo", "pendente"),
+               ("Criar alerta para equipes de aeroporto", None, "pendente")]),
+        _proj("AZ-013", "Migração do Data Lake", "TI & Digital",
+              "Migração dos dados operacionais para o novo data lake: pipelines "
+              "reescritos, custo de armazenamento 40% menor e dados de voo "
+              "disponíveis em minutos, não horas.",
+              "Tiago Alves",
+              ["Tiago Alves", "Lucas Ferreira", "Caio Nogueira"], 15,
+              [_msg("Tiago Alves", "Fase 1 concluída: dados de pontualidade já "
+                    "rodam no ambiente novo, 6x mais rápido. 🚀", 75),
+               _msg("Caio Nogueira", "Pipelines de bagagem reescritos; validação "
+                    "cruzada com o ambiente antigo termina quinta.", 18),
+               _msg("Lucas Ferreira", "Atenção: os dashboards da operação ainda "
+                    "apontam para o lake antigo — precisamos de um plano de "
+                    "virada sem janela de apagão.", 4)],
+              [("arquitetura-data-lake.pdf", 3_100_000, "Tiago Alves", 72),
+               ("plano-migracao-fase2.xlsx", 890_000, "Caio Nogueira", 17)],
+              [("Migrar dados de pontualidade", "Tiago Alves", "concluído"),
+               ("Reescrever pipelines de bagagem", "Caio Nogueira", "concluído"),
+               ("Validar consistência com o ambiente antigo", "Caio Nogueira",
+                "em andamento"),
+               ("Planejar virada dos dashboards da operação", "Lucas Ferreira",
+                "em andamento"),
+               ("Desligar o lake antigo", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Go/no-go da fase 2",
+                         "when": (now + timedelta(days=5)).replace(
+                             hour=16, minute=0, second=0, microsecond=0),
+                         "attendees": ["Tiago Alves", "Lucas Ferreira",
+                                       "Caio Nogueira"],
+                         "link": "meet.google.com/dtl-fs2-213", "ai": True,
+                         "created_by": "Tiago Alves"}],
+              conns={"github": {"connected": True, "detail": "azul/data-lake"}}),
+        _proj("AZ-014", "Pacotes Carnaval Salvador", "Azul Viagens",
+              "Pacotes de Carnaval 2027 em Salvador com a Bloco Alvorada "
+              "Produções: camarote, traslado e voos extras no pico da folia.",
+              "Fernanda Rocha",
+              ["Fernanda Rocha", "Pedro Sanches", "Caio Nogueira"], 4,
+              [_msg("Fernanda Rocha", "Bloco Alvorada Produções confirmou "
+                    "exclusividade do camarote para nossos pacotes. 🎉", 20),
+               _msg("Pedro Sanches", "Página de vendas em rascunho; sugiro abrir "
+                    "pré-reserva antes do lançamento oficial.", 10)],
+              [("proposta-camarote-alvorada.pdf", 2_100_000, "Fernanda Rocha", 19)],
+              [("Fechar exclusividade do camarote", "Fernanda Rocha",
+                "concluído"),
+               ("Montar página de pré-reserva", "Pedro Sanches", "em andamento"),
+               ("Definir malha extra do período", "Caio Nogueira", "pendente"),
+               ("Precificar os três formatos de pacote", None, "pendente")],
+              conns={"gdrive": {"connected": True,
+                                "detail": "Pasta • Carnaval Salvador"}}),
+        _proj("AZ-015", "Manual da Marca 3.0", "Marketing",
+              "Atualização do manual da marca: tom de voz por canal, uso do "
+              "gradiente do céu, acessibilidade e exemplos prontos por vertical.",
+              "Camila Duarte",
+              ["Camila Duarte", "Sandra Oliveira", "Juliana Prado"], 11,
+              [_msg("Camila Duarte", "Auditoria de uso da marca concluída: 60% "
+                    "dos desvios vêm de materiais feitos fora do Marketing.", 60),
+               _msg("Juliana Prado", "Capítulo de tom de voz em revisão — cada "
+                    "vertical ganha exemplos prontos de post e e-mail.", 14),
+               _msg("Sandra Oliveira", "Peço um capítulo curto de acessibilidade: "
+                    "contraste, legenda e leitura de tela como padrão.", 6)],
+              [("auditoria-uso-da-marca.pdf", 5_400_000, "Camila Duarte", 58),
+               ("manual-marca-v3-rascunho.pdf", 7_200_000, "Juliana Prado", 13)],
+              [("Concluir auditoria de uso da marca", "Camila Duarte",
+                "concluído"),
+               ("Escrever capítulo de tom de voz por canal", "Juliana Prado",
+                "concluído"),
+               ("Incluir capítulo de acessibilidade", "Juliana Prado",
+                "em andamento"),
+               ("Validar manual com as seis verticais", "Sandra Oliveira",
+                "pendente")],
+              conns={"figma": {"connected": True, "detail": "Marca • Azul 3.0"}}),
     ]
     # Seed one pending invite so the notification flow demos out of the box
     ss.ncounter = 1
