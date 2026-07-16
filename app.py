@@ -2728,14 +2728,29 @@ def _finding_card(f, meta):
 
 
 def view_radar():
+    findings = compute_findings()
+    meta_all = st.session_state.findings_meta
+
+    # Deferred Anil analysis: the button only marks the finding and reruns —
+    # blocking mid-layout would leave the previous run's buttons visible
+    # below the spinner, looking like a duplicated menu.
+    pending = st.session_state.pop("_anil_finding", None)
+    if pending and get_api_key():
+        f = next((x for x in findings if x["id"] == pending), None)
+        if f:
+            with st.spinner("Anil está lendo os dois lados…"):
+                try:
+                    meta_all.setdefault(f["id"], {})["claude"] = claude_finding(f)
+                    st.session_state.claude_ok = True
+                except Exception as e:
+                    _ai_fail(e)
+                    st.toast("Não consegui falar com o Anil agora.", icon="⚠️")
+
     H('<div style="border-left:4px solid #1B6FE0;padding-left:16px;margin-bottom:14px;">'
       '<div class="kicker">Radar da Torre</div>'
       '<div class="h2">O que acontece entre os projetos</div>'
       '<div class="sub">A Torre compara todos os projetos de todas as verticais — e '
       'aponta o que nenhum time consegue ver sozinho.</div></div>')
-
-    findings = compute_findings()
-    meta_all = st.session_state.findings_meta
     active = [f for f in findings if not meta_all.get(f["id"], {}).get("dismissed")]
     dismissed = [f for f in findings if meta_all.get(f["id"], {}).get("dismissed")]
     n_proj = len(st.session_state.projects)
@@ -2790,13 +2805,7 @@ def view_radar():
         if get_api_key() and not meta.get("claude"):
             if b3.button("✨ Analisar com Anil", key=f"fai_{f['id']}",
                          use_container_width=True):
-                with st.spinner("Anil está lendo os dois lados…"):
-                    try:
-                        meta["claude"] = claude_finding(f)
-                        st.session_state.claude_ok = True
-                    except Exception as e:
-                        _ai_fail(e)
-                        st.toast("Não consegui falar com o Anil agora.", icon="⚠️")
+                st.session_state["_anil_finding"] = f["id"]
                 st.rerun()
         if b4.button("✕ Dispensar", key=f"fdis_{f['id']}", use_container_width=True):
             meta["dismissed"] = True
