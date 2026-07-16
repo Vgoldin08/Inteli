@@ -136,23 +136,41 @@ def _json_hook(d):
     return d
 
 
+def _payload_json():
+    ss = st.session_state
+    payload = {"pcounter": ss.pcounter, "projects": ss.projects,
+               "notifications": ss.get("notifications", []),
+               "ncounter": ss.get("ncounter", 0),
+               "findings_meta": ss.get("findings_meta", {}),
+               "briefing": ss.get("briefing")}
+    return json.dumps(payload, default=_json_enc, ensure_ascii=False, indent=1)
+
+
+def state_changed():
+    """True if in-memory state differs from what we last read/wrote — used
+    to skip pure read-only saves that would clobber a concurrent session."""
+    if "projects" not in st.session_state:
+        return False
+    try:
+        return _payload_json() != st.session_state.get("_saved_json")
+    except Exception:
+        return True
+
+
 def save_data():
     ss = st.session_state
     if "projects" not in ss:
         return
     try:
-        payload = {"pcounter": ss.pcounter, "projects": ss.projects,
-                   "notifications": ss.get("notifications", []),
-                   "ncounter": ss.get("ncounter", 0),
-                   "findings_meta": ss.get("findings_meta", {}),
-                   "briefing": ss.get("briefing")}
+        data = _payload_json()
         # atomic write: another session reading mid-write must never see
         # a torn file (multi-user realtime reads this file every ~2s)
         tmp = DATA_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(payload, f, default=_json_enc, ensure_ascii=False, indent=1)
+            f.write(data)
         os.replace(tmp, DATA_FILE)
         ss._data_mtime = os.path.getmtime(DATA_FILE)
+        ss._saved_json = data
     except Exception:
         pass  # persistence must never take the app down
 
@@ -170,6 +188,7 @@ def load_data():
         st.session_state.findings_meta = payload.get("findings_meta", {})
         st.session_state.briefing = payload.get("briefing")
         st.session_state._data_mtime = os.path.getmtime(DATA_FILE)
+        st.session_state._saved_json = _payload_json()
         return True
     except Exception:
         return False  # missing or corrupted file → reseed
@@ -358,6 +377,10 @@ div[data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"]:hover {
   color: #0B2A5B; font-size: 16.5px;}
 .sub {color: #6A7A93; font-size: 14.5px;}
 .note {color: #6A7A93; font-size: 12.5px;}
+.chip {display: inline-flex; align-items: center; gap: 4px; background: #E3F0FE;
+  border: 1px solid #BBD9F8; color: #0A5BC4; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; padding: 2px 10px; margin: 2px 3px 2px 0;
+  white-space: nowrap; vertical-align: middle;}
 
 /* ── top bar ─────────────────────────────────────────────────────────── */
 .topbar {display: flex; justify-content: space-between; align-items: center;
@@ -1875,7 +1898,7 @@ def project_digest(p):
     objs, done, pct = obj_progress(p)
     parts = [f"O {p['title']} está com {len(p['collaborators'])} "
              f"pessoa{'s' if len(p['collaborators']) != 1 else ''} a bordo, "
-             f"{msgs} mensagens em {len(p['channels'])} "
+             f"{msgs} mensage{'ns' if msgs != 1 else 'm'} em {len(p['channels'])} "
              f"cana{'is' if len(p['channels']) != 1 else 'l'} e "
              f"{len(p['files'])} arquivo{'s' if len(p['files']) != 1 else ''}."]
     if objs:
@@ -1894,7 +1917,7 @@ def project_digest(p):
     if lm:
         ch, m = lm
         parts.append(f"Última conversa ({day_label(m['ts']).lower()}, #{ch}): "
-                     f"{m['author']}: “{m['text'][:110]}{'…' if len(m['text']) > 110 else ''}”")
+                     f"{m['author']}: “{trunc(m['text'], 110)}”")
     return " ".join(parts)
 
 
@@ -2166,8 +2189,13 @@ TORRE_SYSTEM = (
 
 
 def claude_chat(p, question):
+    # torre_chat NÃO contém a pergunta atual (torre_reply computa a resposta
+    # antes de anexá-la); a API exige que a 1ª mensagem tenha role 'user'.
+    hist = p["torre_chat"][-10:]
+    if hist and hist[0]["who"] == "torre":
+        hist = hist[1:]
     history = [{"role": "assistant" if m["who"] == "torre" else "user",
-                "content": m["text"]} for m in p["torre_chat"][-10:]]
+                "content": m["text"]} for m in hist]
     history.append({"role": "user", "content": question})
     msg = _client().messages.create(
         model=CLAUDE_MODEL, max_tokens=900,
@@ -2262,19 +2290,17 @@ def fallback_ata(p, meeting):
     }
 
 
-def ask_torre(p, q):
-    now = datetime.now()
-    p["torre_chat"].append({"who": "user", "author": CURRENT_USER, "text": q, "ts": now})
-    ans, via = None, "local"
+def torre_reply(p, q):
+    """Computa a resposta da Torre a q SEM mutar estado (o append é feito
+    depois, merge-safe). Retorna (texto, via)."""
     if get_api_key():
         try:
-            ans, via = claude_chat(p, q), "claude"
+            r = claude_chat(p, q)
             st.session_state.claude_ok = True
+            return r, "claude"
         except Exception as e:
             _ai_fail(e)
-    if ans is None:
-        ans = torre_answer(p, q)
-    p["torre_chat"].append({"who": "torre", "text": ans, "ts": now, "via": via})
+    return torre_answer(p, q), "local"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -2354,9 +2380,12 @@ def compute_findings():
                                        "assinatura: uma mesa só, com as duas verticais e "
                                        "marketing presentes."),
                 })
+    # cartao/cartoes são o MESMO conceito — colapsados para não inflar o
+    # limiar de 2 sinais com um projeto que só fala de cartão
+    _concept = {"cartoes": "cartao"}
     hits = []
     for p in projs:
-        matched = LOYALTY_THEME & _proj_tokens(p)
+        matched = {_concept.get(t, t) for t in LOYALTY_THEME & _proj_tokens(p)}
         if len(matched) >= 2:
             hits.append((p, sorted(matched)))
     if len(hits) >= 2 and len({p["vertical"] for p, _ in hits}) >= 2:
@@ -2593,6 +2622,7 @@ def render_briefing(where):
                 except Exception as e:
                     _ai_fail(e)
             st.session_state.briefing = result or local_briefing()
+            save_data()
         st.rerun()
 
 
@@ -2652,6 +2682,7 @@ def view_home():
                 if not title.strip():
                     st.error("Dê um nome ao projeto para embarcar.")
                 else:
+                    sync_from_disk()   # pcounter fresco → sem IDs duplicados
                     pid = f"AZ-{st.session_state.pcounter:03d}"
                     st.session_state.pcounter += 1
                     st.session_state.projects.insert(0, {
@@ -2669,6 +2700,7 @@ def view_home():
                         notif_add(person, "invite", project=pid, frm=CURRENT_USER)
                     extra = (f" Convites enviados a {len(collabs)} pessoa(s). 🔔"
                              if collabs else "")
+                    save_data()
                     st.toast(f"Projeto {pid} embarcado!{extra} 🛫", icon="✈️")
                     st.session_state.view = pid
                     st.rerun()
@@ -2745,6 +2777,10 @@ def _conversas_live(pid):
     """Conversas em tempo real: a cada tick sincroniza do disco — duas
     sessões (dois jurados) trocam mensagens e veem chegar sem recarregar."""
     sync_from_disk()
+    # identidade DENTRO do fragment vem do session_state (isolado por sessão);
+    # o global CURRENT_USER pertence à última execução COMPLETA de qualquer
+    # sessão do processo e vazaria a autoria entre dois jurados.
+    me = st.session_state.user
     p = get_project(pid)
     if p is None:
         st.info("Este projeto não está mais nesta base (demo restaurada). "
@@ -2767,8 +2803,8 @@ def _conversas_live(pid):
             if ch_ok:
                 slug = slugify(cname)
                 if slug and slug not in p["channels"]:
-                    p["channels"][slug] = []
-                    save_data()
+                    commit_append(p["id"],
+                                  lambda fp: fp["channels"].setdefault(slug, []))
                     st.toast(f"Canal #{slug} criado.", icon="💬")
                     st.rerun(scope="fragment")
 
@@ -2789,7 +2825,7 @@ def _conversas_live(pid):
                 items.append(f'<div class="daysep"><hr><span>{esc(d)}</span><hr></div>')
                 last_day = d
             you = ('<span class="myou">(você)</span>'
-                   if m["author"] == CURRENT_USER else "")
+                   if m["author"] == me else "")
             items.append(
                 f'<div class="msg">{avatar(m["author"], 34, 12)}<div>'
                 f'<div class="mhead"><span class="mname">{esc(m["author"])}</span>{you}'
@@ -2808,7 +2844,7 @@ def _conversas_live(pid):
     if sent and txt.strip():
         body = txt.strip()
         commit_append(p["id"], lambda fp: fp["channels"].setdefault(
-            channel, []).append(_msg(CURRENT_USER, body, 0)))
+            channel, []).append(_msg(me, body, 0)))
         st.rerun(scope="fragment")
 
 
@@ -2816,6 +2852,7 @@ def _conversas_live(pid):
 def _torre_chat_live(pid):
     """Chat da Torre em tempo real (mesma mecânica das Conversas)."""
     sync_from_disk()
+    me = st.session_state.user   # isolado por sessão (ver _conversas_live)
     p = get_project(pid)
     if p is None:
         return
@@ -2832,7 +2869,7 @@ def _torre_chat_live(pid):
             else:
                 who = (f'<span class="mname">{esc(m["author"])}</span>'
                        + ('<span class="myou">(você)</span>'
-                          if m["author"] == CURRENT_USER else ""))
+                          if m["author"] == me else ""))
                 avt = avatar(m["author"], 34, 12)
             body = esc(m["text"]).replace("\n", "<br>")
             items.append(f'<div class="msg">{avt}<div>'
@@ -2866,13 +2903,17 @@ def _torre_chat_live(pid):
         with st.spinner(think):
             if not get_api_key():
                 time.sleep(0.5)
-            # sync first so the answer sees the latest shared state, then
-            # commit both the question and answer together (merge-safe)
             sync_from_disk()
-            fresh = get_project(p["id"])
-            if fresh is not None:
-                ask_torre(fresh, question)
-                save_data()
+            snap = get_project(p["id"])
+            if snap is not None:
+                # computa a resposta sobre um snapshot só-leitura; só então
+                # sincroniza e anexa (janela de clobber = apenas o append)
+                ans, via = torre_reply(snap, question)
+                now = datetime.now()
+                commit_append(p["id"], lambda fp: fp["torre_chat"].extend([
+                    {"who": "user", "author": me, "text": question, "ts": now},
+                    {"who": "torre", "text": ans, "ts": now, "via": via},
+                ]))
         st.rerun(scope="fragment")
 
 
@@ -2894,7 +2935,8 @@ def view_project(p):
                 if st.form_submit_button("Salvar alterações", type="primary",
                                          use_container_width=True):
                     if nt.strip():
-                        p["title"], p["desc"] = nt.strip(), nd.strip()
+                        commit_append(p["id"], lambda fp: fp.update(
+                            {"title": nt.strip(), "desc": nd.strip()}))
                         st.toast("Projeto atualizado. ✏️", icon="✅")
                         st.rerun()
                     else:
@@ -2961,7 +3003,8 @@ def view_project(p):
         with s1:
             H(f'<div class="stat"><div class="sl">💬 Conversas</div>'
               f'<div class="sv">{msgs_n}</div>'
-              f'<div class="sn">{len(p["channels"])} canais</div></div>')
+              f'<div class="sn">{len(p["channels"])} '
+              f'{"canal" if len(p["channels"]) == 1 else "canais"}</div></div>')
         with s2:
             H(f'<div class="stat"><div class="sl">✅ Checklist</div>'
               f'<div class="sv">{pct}%</div>'
@@ -2998,8 +3041,10 @@ def view_project(p):
                            use_container_width=True):
                 with st.spinner("Anil está lendo tudo o que aconteceu no projeto…"):
                     try:
-                        p["ai_overview"] = claude_overview(p)
+                        ov_new = claude_overview(p)
                         st.session_state.claude_ok = True
+                        commit_append(p["id"],
+                                      lambda fp: fp.update({"ai_overview": ov_new}))
                     except Exception as e:
                         _ai_fail(e)
                         st.toast("Não consegui falar com o Anil agora — mantive a visão local.",
@@ -3036,7 +3081,9 @@ def view_project(p):
                          help=f"Status: {o['status']} — clique para avançar",
                          use_container_width=True):
                 nxt = OBJ_STATUS[(OBJ_STATUS.index(o["status"]) + 1) % len(OBJ_STATUS)]
-                o["status"] = nxt
+                oid = o["id"]
+                commit_append(p["id"], lambda fp: [ob.update({"status": nxt})
+                              for ob in fp["objectives"] if ob["id"] == oid])
                 st.toast(f"“{trunc(o['title'], 40)}” → {nxt}",
                          icon="✅" if nxt == "concluído" else "🔄")
                 st.rerun()
@@ -3051,6 +3098,7 @@ def view_project(p):
                   f'<span class="opill {pill_key}">{o["status"].upper()}</span></div>')
             if c3.button("🗑", key=f"odel_{p['id']}_{o['id']}", help="Remover objetivo"):
                 p["objectives"].remove(o)
+                save_data()
                 st.rerun()
 
         if not objs:
@@ -3071,6 +3119,7 @@ def view_project(p):
             p["objectives"].append({"id": new_id, "title": ot.strip(),
                                     "owner": None if oo == "— sem dono —" else oo,
                                     "status": "pendente"})
+            save_data()
             st.toast("Objetivo adicionado. 🎯", icon="✅")
             st.rerun()
 
@@ -3105,6 +3154,7 @@ def view_project(p):
                 })
                 via_gcal = (" pelo Google Agenda ✓" if
                             p["connectors"]["gcal"]["connected"] else " (simulado)")
+                save_data()
                 st.toast(f"Reunião criada — convite enviado a "
                          f"{len(matt or [CURRENT_USER])} pessoa(s){via_gcal}. 📹", icon="📅")
                 st.rerun()
@@ -3138,6 +3188,7 @@ def view_project(p):
                   f'📹 {esc(m["link"])}</a></div></div></div>')
             if c2.button("🗑", key=f"mdel_{p['id']}_{m['id']}", help="Cancelar reunião"):
                 p["meetings"].remove(m)
+                save_data()
                 st.toast("Reunião cancelada.", icon="🗑")
                 st.rerun()
 
@@ -3157,6 +3208,7 @@ def view_project(p):
                                 except Exception as e:
                                     _ai_fail(e)
                             m["ata"] = result or fallback_ata(p, m)
+                        save_data()
                         st.rerun()
                 else:
                     src = "por Anil ✨" if ata["via"] == "claude" else "por regras locais"
@@ -3188,12 +3240,14 @@ def view_project(p):
                                                             "status": "pendente"})
                                     existing.add(norm(s["titulo"]))
                                     added += 1
+                            save_data()
                             st.toast(f"{added} objetivo(s) enviados ao checklist. 🎯",
                                      icon="✅" if added else "ℹ️")
                             st.rerun()
                     if cb.button("🔄 Regerar", key=f"atare_{p['id']}_{m['id']}",
                                  use_container_width=True):
                         m["ata"] = None
+                        save_data()
                         st.rerun()
             st.write("")
 
@@ -3206,14 +3260,20 @@ def view_project(p):
         up = st.file_uploader("Enviar arquivos para o projeto", accept_multiple_files=True,
                               key=f"up_{p['id']}")
         if up:
-            existing = {f["name"] for f in p["files"]}
+            # o uploader devolve os MESMOS arquivos em todo rerun; sem rastrear
+            # o file_id, um arquivo removido seria reinserido no rerun seguinte
+            done_ids = st.session_state.setdefault(f"updone_{p['id']}", set())
             added = 0
             for f in up:
-                if f.name not in existing:
+                if f.file_id in done_ids:
+                    continue
+                done_ids.add(f.file_id)
+                if f.name not in {x["name"] for x in p["files"]}:
                     p["files"].insert(0, {"name": f.name, "size": f.size,
                                           "by": CURRENT_USER, "ts": datetime.now()})
                     added += 1
             if added:
+                save_data()
                 st.toast(f"{added} arquivo(s) a bordo. 📎", icon="📁")
         gdrive_note = (f" · sincronizado com o Google Drive: "
                        f"{p['connectors']['gdrive']['detail']} (simulado)"
@@ -3232,6 +3292,7 @@ def view_project(p):
                   f'{day_label(f["ts"]).lower()} às {f["ts"].strftime("%H:%M")}</div></div></div>')
             if c2.button("🗑", key=f"delf_{p['id']}_{i}", help="Remover arquivo"):
                 p["files"].remove(f)
+                save_data()
                 st.toast("Arquivo removido.", icon="🗑")
                 st.rerun()
 
@@ -3248,9 +3309,10 @@ def view_project(p):
                     H(f'<div class="prow">{avatar(name, 36, 13)}'
                       f'<div style="flex:1;"><div class="pname">{esc(name)} {owner}</div>'
                       f'<div class="pmeta">{esc(info["title"])} · {esc(info["area"])}</div></div></div>')
-                if name != p["created_by"]:
+                if can_edit and name != p["created_by"]:
                     if cc2.button("✕", key=f"rm_{p['id']}_{name}", help=f"Remover {name}"):
                         p["collaborators"].remove(name)
+                        save_data()
                         st.toast(f"{name} desembarcou do projeto.", icon="👋")
                         st.rerun()
             for inv in pending_invites_for(p["id"]):
@@ -3262,45 +3324,52 @@ def view_project(p):
                       f'<span class="opill op-pendente">CONVITE PENDENTE</span></div>'
                       f'<div class="pmeta">convidado(a) por {esc(inv["from"])} · '
                       f'{day_label(inv["ts"]).lower()}</div></div></div>')
-                if cc2.button("✕", key=f"rvk_{p['id']}_{inv['id']}",
-                              help="Cancelar convite"):
+                if can_edit and cc2.button("✕", key=f"rvk_{p['id']}_{inv['id']}",
+                                           help="Cancelar convite"):
                     inv["status"] = "revoked"
+                    save_data()
                     st.toast("Convite cancelado.", icon="↩️")
                     st.rerun()
         with c2:
-            H('<div class="panel"><div class="h3">Convidar pessoas</div>'
-              '<div class="note" style="margin-bottom:6px;">Como no GitHub: quem é '
-              'convidado recebe uma 🔔 notificação e escolhe aceitar.</div></div>')
-            st.write("")
-            already_invited = {n["to"] for n in pending_invites_for(p["id"])}
-            options = [n for n in PEOPLE
-                       if n not in p["collaborators"] and n not in already_invited]
-            with st.form(f"addpeople_{p['id']}", clear_on_submit=True, border=False):
-                picks = st.multiselect("Do diretório", options,
-                                       placeholder="Buscar pessoa…",
-                                       format_func=lambda n: f"{n} — {PEOPLE[n]['area']}")
-                guest = st.text_input("Ou convidado externo (entra direto)",
-                                      placeholder="nome do(a) convidado(a)")
-                add_ok = st.form_submit_button("Enviar convites ✈️", type="primary",
-                                               use_container_width=True)
-            if add_ok:
-                sent = 0
-                for person in picks:
-                    notif_add(person, "invite", project=p["id"], frm=CURRENT_USER)
-                    sent += 1
-                direct = guest.strip()
-                if direct and direct not in p["collaborators"]:
-                    p["collaborators"].append(direct)
-                if sent or direct:
-                    bits = []
-                    if sent:
-                        bits.append(f"{sent} convite(s) enviado(s) 🔔")
-                    if direct:
-                        bits.append(f"{direct} embarcou como convidado(a)")
-                    st.toast(" · ".join(bits), icon="✈️")
-                    st.rerun()
-                else:
-                    st.warning("Escolha alguém do diretório ou digite um nome.")
+            if not can_edit:
+                H('<div class="panel"><div class="h3">Convidar pessoas</div>'
+                  '<div class="note" style="margin-top:6px;">Só quem criou o projeto e '
+                  'a direção podem convidar ou remover pessoas. 🔒</div></div>')
+            else:
+                H('<div class="panel"><div class="h3">Convidar pessoas</div>'
+                  '<div class="note" style="margin-bottom:6px;">Como no GitHub: quem é '
+                  'convidado recebe uma 🔔 notificação e escolhe aceitar.</div></div>')
+                st.write("")
+                already_invited = {n["to"] for n in pending_invites_for(p["id"])}
+                options = [n for n in PEOPLE
+                           if n not in p["collaborators"] and n not in already_invited]
+                with st.form(f"addpeople_{p['id']}", clear_on_submit=True, border=False):
+                    picks = st.multiselect("Do diretório", options,
+                                           placeholder="Buscar pessoa…",
+                                           format_func=lambda n: f"{n} — {PEOPLE[n]['area']}")
+                    guest = st.text_input("Ou convidado externo (entra direto)",
+                                          placeholder="nome do(a) convidado(a)")
+                    add_ok = st.form_submit_button("Enviar convites ✈️", type="primary",
+                                                   use_container_width=True)
+                if add_ok:
+                    sent = 0
+                    for person in picks:
+                        notif_add(person, "invite", project=p["id"], frm=CURRENT_USER)
+                        sent += 1
+                    direct = guest.strip()
+                    if direct and direct not in p["collaborators"]:
+                        p["collaborators"].append(direct)
+                    if sent or direct:
+                        bits = []
+                        if sent:
+                            bits.append(f"{sent} convite(s) enviado(s) 🔔")
+                        if direct:
+                            bits.append(f"{direct} embarcou como convidado(a)")
+                        save_data()
+                        st.toast(" · ".join(bits), icon="✈️")
+                        st.rerun()
+                    else:
+                        st.warning("Escolha alguém do diretório ou digite um nome.")
 
     # ── Conexões do projeto ───────────────────────────────────────────────
     with tab_conn:
@@ -3325,6 +3394,7 @@ def view_project(p):
                     if st.button("Desconectar", key=f"pdisc_{p['id']}_{cid}",
                                  use_container_width=True):
                         p["connectors"][cid] = {"connected": False, "detail": ""}
+                        save_data()
                         st.toast(f"{name} desconectado do projeto.", icon="🔌")
                         st.rerun()
                 else:
@@ -3340,6 +3410,7 @@ def view_project(p):
                         if auth:
                             p["connectors"][cid] = {"connected": True,
                                                     "detail": d.strip() or placeholder}
+                            save_data()
                             st.toast(f"{name} conectado ao {p['id']}! (simulado)", icon="🔌")
                             st.rerun()
                 st.write("")
@@ -3597,6 +3668,7 @@ def view_radar():
                 try:
                     meta_all.setdefault(f["id"], {})["claude"] = claude_finding(f)
                     st.session_state.claude_ok = True
+                    save_data()
                 except Exception as e:
                     _ai_fail(e)
                     st.toast("Não consegui falar com o Anil agora.", icon="⚠️")
@@ -3628,6 +3700,7 @@ def view_radar():
                          type="primary", use_container_width=True,
                          help="Convoca os líderes envolvidos + você, amanhã às 10:00"):
                 create_joint_meeting(f)
+                save_data()
                 st.toast("Reunião conjunta marcada — líderes notificados. 🤝", icon="📅")
                 st.rerun()
         if role_of(CURRENT_USER) == "analista":
@@ -3638,6 +3711,7 @@ def view_radar():
                                      help="Marketing não espera convite para achados da Torre"):
                 for pid in missing:
                     get_project(pid)["collaborators"].append(CURRENT_USER)
+                save_data()
                 st.toast(f"Você embarcou em {', '.join(missing)}. ✋", icon="🎯")
                 st.rerun()
         else:
@@ -3655,6 +3729,7 @@ def view_radar():
                                             for n in pending_invites_for(pid))):
                             notif_add(pick, "invite", project=pid, frm=CURRENT_USER)
                             sent += 1
+                    save_data()
                     st.toast(f"{sent} convite(s) enviado(s) a {pick}. 🔔", icon="✈️")
                     st.rerun()
         if get_api_key() and not meta.get("claude"):
@@ -3664,6 +3739,7 @@ def view_radar():
                 st.rerun()
         if b4.button("✕ Dispensar", key=f"fdis_{f['id']}", use_container_width=True):
             meta["dismissed"] = True
+            save_data()
             st.toast("Achado dispensado — fica no histórico.", icon="🗂")
             st.rerun()
         st.write("")
@@ -3676,6 +3752,7 @@ def view_radar():
                            f"{' × '.join(f['projects'])}")
                 if c2.button("Reativar", key=f"react_{f['id']}"):
                     meta_all[f["id"]]["dismissed"] = False
+                    save_data()
                     st.rerun()
 
     H('<div class="note" style="margin-top:10px;">🛰 Detecção local e determinística '
@@ -3710,7 +3787,7 @@ def view_notifications():
     for n in invites:
         p = get_project(n["project"])
         title = p["title"] if p else n["project"]
-        desc = (p["desc"][:110] + "…") if p and len(p["desc"]) > 110 else (p["desc"] if p else "")
+        desc = trunc(p["desc"], 110) if p else ""
         H(f'<div class="conn"><div class="chead">'
           f'{avatar(n["from"], 40, 14)}'
           f'<div style="flex:1;"><div class="cname">✈ {esc(n["project"])} · {esc(title)}</div>'
@@ -3726,6 +3803,7 @@ def view_notifications():
             n["status"] = "accepted"
             notif_add(n["from"], "info", project=n["project"], frm=CURRENT_USER,
                       text=f"{CURRENT_USER} aceitou seu convite para o {n['project']}. ✈️")
+            save_data()
             st.toast(f"Bem-vindo(a) a bordo do {n['project']}! 🛫", icon="✈️")
             if p:
                 st.session_state.view = p["id"]
@@ -3734,6 +3812,7 @@ def view_notifications():
             n["status"] = "declined"
             notif_add(n["from"], "info", project=n["project"], frm=CURRENT_USER,
                       text=f"{CURRENT_USER} recusou o convite para o {n['project']}.")
+            save_data()
             st.toast("Convite recusado.", icon="↩️")
             st.rerun()
         st.write("")
@@ -3906,4 +3985,7 @@ else:
         st.rerun()
     view_project(proj)
 
-save_data()  # persist after every interaction (mutations live in session_state)
+# só grava se ESTA run mudou o estado — uma run read-only (navegação) não pode
+# sobrescrever mensagens/mutações que outra sessão gravou no meio do caminho
+if state_changed():
+    save_data()
