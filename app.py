@@ -769,6 +769,12 @@ def seed_state():
                     _msg("Fernanda Rocha",
                          "Boa, Carlos! Vamos alinhar antes de qualquer assinatura. Marina, "
                          "consegue trazer os dados de elasticidade pra essa conversa?", 25),
+                    _msg("Pedro Sanches",
+                         "Subi a ocupação histórica por praça no drive — Natal lidera "
+                         "com folga, Porto de Galinhas cresce 2 anos seguidos. 📈", 22),
+                    _msg("Caio Nogueira",
+                         "Página teaser dos pacotes no ar em staging — falta só a foto "
+                         "oficial dos resorts. ✈️", 8),
                     _msg("Marina Costa",
                          "Consigo sim — e sugiro incluirmos cláusula de co-marketing no "
                          "contrato. Rascunho na planilha de tarifas, aba 3. 📊", 3),
@@ -777,6 +783,9 @@ def seed_state():
                     _msg("Fernanda Rocha",
                          "✅ Decidido: nenhuma assinatura com o grupo Mar Azul antes do "
                          "alinhamento entre Viagens e Logística.", 24),
+                    _msg("Fernanda Rocha",
+                         "✅ Co-marketing entra como cláusula obrigatória da parceria — "
+                         "validado com o jurídico.", 12),
                 ],
             },
             "files": [
@@ -786,6 +795,8 @@ def seed_state():
                  "by": "Marina Costa", "ts": datetime.now() - timedelta(days=1)},
                 {"name": "benchmark-campanhas-verao.pptx", "size": 5_100_000,
                  "by": "Pedro Sanches", "ts": datetime.now() - timedelta(hours=20)},
+                {"name": "ocupacao-historica-pracas.xlsx", "size": 1_150_000,
+                 "by": "Pedro Sanches", "ts": datetime.now() - timedelta(hours=21)},
             ],
             "objectives": [
                 {"id": 1, "title": "Levantar aprendizados das campanhas de verão passadas",
@@ -798,6 +809,10 @@ def seed_state():
                  "owner": "Fernanda Rocha", "status": "pendente"},
                 {"id": 5, "title": "Definir metas de ocupação por praça",
                  "owner": "Carlos Menezes", "status": "pendente"},
+                {"id": 6, "title": "Fechar calendário de lançamento das vendas",
+                 "owner": "Marina Costa", "status": "pendente"},
+                {"id": 7, "title": "Validar minuta final com o jurídico",
+                 "owner": None, "status": "pendente"},
             ],
             "meetings": [
                 {"id": "M-01", "title": "Kickoff com a rede Mar Azul Hotéis",
@@ -838,11 +853,23 @@ def seed_state():
                     _msg("Juliana Prado",
                          "Tenho a pesquisa de trade do ano passado — resumo os top 5 "
                          "benefícios pedidos e posto aqui.", 6),
+                    _msg("Fernanda Rocha",
+                         "Resumo chegou: mídia cooperada e capacitação lideram, bem à "
+                         "frente de comissão extra. Isso muda o desenho do clube.", 15),
+                    _msg("Lucas Ferreira",
+                         "Esboço técnico do portal das agências pronto — dá pra reusar "
+                         "o login corporativo que já existe. 🔧", 9),
+                ],
+                "decisões": [
+                    _msg("Fernanda Rocha",
+                         "✅ Piloto com 20 agências do Sul antes do rollout nacional.", 5),
                 ],
             },
             "files": [
                 {"name": "proposta-clube-agencias.pptx", "size": 3_700_000,
                  "by": "Fernanda Rocha", "ts": datetime.now() - timedelta(days=2)},
+                {"name": "pesquisa-trade-resumo.pdf", "size": 1_400_000,
+                 "by": "Juliana Prado", "ts": datetime.now() - timedelta(hours=14)},
             ],
             "objectives": [
                 {"id": 1, "title": "Consolidar a pesquisa de trade do ano passado",
@@ -851,8 +878,19 @@ def seed_state():
                  "owner": "Juliana Prado", "status": "em andamento"},
                 {"id": 3, "title": "Definir tiers e mecânica de pontos do clube",
                  "owner": "Fernanda Rocha", "status": "pendente"},
+                {"id": 4, "title": "Entrevistar 10 agências sobre o portal",
+                 "owner": "Juliana Prado", "status": "concluído"},
+                {"id": 5, "title": "Especificar o MVP do portal das agências",
+                 "owner": "Lucas Ferreira", "status": "pendente"},
             ],
-            "meetings": [],
+            "meetings": [
+                {"id": "M-01", "title": "Apresentação do piloto às agências do Sul",
+                 "when": (datetime.now() + timedelta(days=5)).replace(
+                     hour=11, minute=0, second=0, microsecond=0),
+                 "attendees": ["Fernanda Rocha", "Juliana Prado"],
+                 "link": "meet.google.com/clb-agn-202", "ai": True,
+                 "created_by": "Fernanda Rocha"},
+            ],
             "torre_chat": [],
             "connectors": default_connectors(),
         },
@@ -875,6 +913,12 @@ def seed_state():
                     _msg("Carlos Menezes",
                          "Jurídico revisando as cláusulas de exclusividade com o grupo "
                          "Mar Azul. Se aprovarem, seguimos direto para assinatura.", 5),
+                    _msg("Carlos Menezes",
+                         "Simulação de custo por hub fechada: Recife sai 18% mais "
+                         "barato que Natal para o last-mile do litoral sul. 📊", 14),
+                    _msg("Jurídico Logística",
+                         "Alerta: a exclusividade pedida pela rede conflita com nosso "
+                         "contrato de armazéns em Fortaleza. Parecer completo amanhã.", 6),
                 ],
                 "decisões": [
                     _msg("Carlos Menezes",
@@ -884,6 +928,8 @@ def seed_state():
             "files": [
                 {"name": "minuta-contrato-armazenagem.docx", "size": 610_000,
                  "by": "Carlos Menezes", "ts": datetime.now() - timedelta(days=1)},
+                {"name": "simulacao-custos-hubs.xlsx", "size": 720_000,
+                 "by": "Carlos Menezes", "ts": datetime.now() - timedelta(hours=13)},
             ],
             "objectives": [
                 {"id": 1, "title": "Validar capacidade de armazenagem dos anexos em Recife",
@@ -892,8 +938,19 @@ def seed_state():
                  "owner": "Carlos Menezes", "status": "em andamento"},
                 {"id": 3, "title": "Mapear rotas last-mile Recife e Natal",
                  "owner": "Carlos Menezes", "status": "pendente"},
+                {"id": 4, "title": "Simular custos de operação por hub",
+                 "owner": "Carlos Menezes", "status": "concluído"},
+                {"id": 5, "title": "Resolver conflito de exclusividade com Fortaleza",
+                 "owner": "Jurídico Logística", "status": "em andamento"},
             ],
-            "meetings": [],
+            "meetings": [
+                {"id": "M-01", "title": "Revisão da minuta com o jurídico",
+                 "when": (datetime.now() - timedelta(days=1)).replace(
+                     hour=9, minute=0, second=0, microsecond=0),
+                 "attendees": ["Carlos Menezes", "Jurídico Logística"],
+                 "link": "meet.google.com/mnt-jur-203", "ai": True,
+                 "created_by": "Carlos Menezes"},
+            ],
             "torre_chat": [],
             "connectors": {
                 **default_connectors(),
@@ -918,11 +975,19 @@ def seed_state():
                     _msg("Juliana Prado",
                          "Nas agências (Viagens) estão desenhando um clube com mecânica "
                          "bem parecida — vale conversar antes de contratar plataforma.", 21),
+                    _msg("Carlos Menezes",
+                         "Piloto validado: 5 embarcadores toparam testar por 60 dias "
+                         "com pontuação retroativa. 🚚", 12),
+                    _msg("Juliana Prado",
+                         "Pesquisa interna de nomes: 'Azul Cargo Prime' lidera com "
+                         "folga. Shortlist no arquivo.", 4),
                 ],
             },
             "files": [
                 {"name": "mecanica-pontos-v1.pdf", "size": 480_000,
                  "by": "Carlos Menezes", "ts": datetime.now() - timedelta(days=2)},
+                {"name": "shortlist-nomes-programa.pdf", "size": 350_000,
+                 "by": "Juliana Prado", "ts": datetime.now() - timedelta(hours=4)},
             ],
             "objectives": [
                 {"id": 1, "title": "Levantar volume mensal dos 20 maiores embarcadores",
@@ -931,8 +996,19 @@ def seed_state():
                  "owner": "Carlos Menezes", "status": "em andamento"},
                 {"id": 3, "title": "Avaliar plataformas de fidelidade",
                  "owner": "Juliana Prado", "status": "pendente"},
+                {"id": 4, "title": "Recrutar 5 embarcadores para o piloto",
+                 "owner": "Carlos Menezes", "status": "concluído"},
+                {"id": 5, "title": "Definir o nome do programa",
+                 "owner": "Juliana Prado", "status": "em andamento"},
             ],
-            "meetings": [],
+            "meetings": [
+                {"id": "M-01", "title": "Kickoff do piloto com embarcadores",
+                 "when": (datetime.now() + timedelta(days=6)).replace(
+                     hour=10, minute=0, second=0, microsecond=0),
+                 "attendees": ["Carlos Menezes", "Juliana Prado"],
+                 "link": "meet.google.com/fdl-emb-204", "ai": True,
+                 "created_by": "Carlos Menezes"},
+            ],
             "torre_chat": [],
             "connectors": default_connectors(),
         },
@@ -953,6 +1029,12 @@ def seed_state():
                          "meses. Benefícios e tiers fechados antes disso.", 50),
                     _msg("Rafael Lima",
                          "Puxo o benchmark de cartões da concorrência até sexta. 📊", 26),
+                    _msg("Beatriz Nunes",
+                         "Banco pediu projeção de gastos por tier — financeiro já está "
+                         "rodando os números.", 10),
+                    _msg("Rafael Lima",
+                         "Benchmark fechado: nossos tiers atuais perdem em cashback e "
+                         "acesso a salas VIP. Recomendo atacar esses dois primeiro.", 2),
                 ],
                 "decisões": [
                     _msg("Beatriz Nunes",
@@ -963,6 +1045,8 @@ def seed_state():
             "files": [
                 {"name": "benchmark-cartoes.xlsx", "size": 950_000,
                  "by": "Rafael Lima", "ts": datetime.now() - timedelta(days=1)},
+                {"name": "projecao-gastos-tiers.xlsx", "size": 680_000,
+                 "by": "Beatriz Nunes", "ts": datetime.now() - timedelta(hours=9)},
             ],
             "objectives": [
                 {"id": 1, "title": "Benchmark de benefícios da concorrência",
@@ -971,6 +1055,10 @@ def seed_state():
                  "owner": "Rafael Lima", "status": "concluído"},
                 {"id": 3, "title": "Definir novos tiers do cartão",
                  "owner": "Beatriz Nunes", "status": "pendente"},
+                {"id": 4, "title": "Projetar gastos por tier com o financeiro",
+                 "owner": "Beatriz Nunes", "status": "em andamento"},
+                {"id": 5, "title": "Mapear jornadas de uso do cartão",
+                 "owner": None, "status": "pendente"},
             ],
             "meetings": [
                 {"id": "M-01", "title": "Revisão de benefícios com o emissor",
@@ -1003,11 +1091,19 @@ def seed_state():
                     _msg("Bianca Melo",
                          "Estimo 6 semanas com a API atual. Protótipo navegável no Figma "
                          "até quinta. 🎨", 4),
+                    _msg("Renata Farias",
+                         "Central mapeou os 5 motivos de remarcação — 70% é mudança de "
+                         "horário pelo próprio cliente. O fluxo precisa nascer disso.", 11),
+                    _msg("Lucas Ferreira",
+                         "Boa notícia: a API atual aguenta o fluxo novo sem mexer no "
+                         "backend. 👍", 2),
                 ],
             },
             "files": [
                 {"name": "fluxo-remarcacao.fig", "size": 1_800_000,
                  "by": "Bianca Melo", "ts": datetime.now() - timedelta(hours=4)},
+                {"name": "motivos-remarcacao-central.pdf", "size": 560_000,
+                 "by": "Renata Farias", "ts": datetime.now() - timedelta(hours=10)},
             ],
             "objectives": [
                 {"id": 1, "title": "Mapear as jornadas atuais de remarcação na central",
@@ -1016,8 +1112,19 @@ def seed_state():
                  "owner": "Bianca Melo", "status": "em andamento"},
                 {"id": 3, "title": "Definir copy das telas de remarcação",
                  "owner": None, "status": "pendente"},
+                {"id": 4, "title": "Levantar os 5 motivos de remarcação na central",
+                 "owner": "Renata Farias", "status": "concluído"},
+                {"id": 5, "title": "Planejar rollout gradual por rota",
+                 "owner": None, "status": "pendente"},
             ],
-            "meetings": [],
+            "meetings": [
+                {"id": "M-01", "title": "Review do protótipo com a central",
+                 "when": (datetime.now() + timedelta(days=2)).replace(
+                     hour=15, minute=30, second=0, microsecond=0),
+                 "attendees": ["Renata Farias", "Bianca Melo", "Lucas Ferreira"],
+                 "link": "meet.google.com/rmk-cnt-206", "ai": True,
+                 "created_by": "Renata Farias"},
+            ],
             "torre_chat": [],
             "connectors": {
                 **default_connectors(),
@@ -1038,16 +1145,25 @@ def seed_state():
                _msg("Pedro Sanches", "Roteiro de comunicação de bordo pronto; "
                     "falta validar o tom com a direção.", 22),
                _msg("Lucas Ferreira", "Portal de bordo: protótipo carrega em 1,8s "
-                    "no teste em solo. Meta é ficar abaixo de 2s em voo.", 5)],
+                    "no teste em solo. Meta é ficar abaixo de 2s em voo.", 5),
+               _msg("Renata Farias", "Métricas do piloto chegaram: 68% dos "
+                    "clientes conectam, pico em voos acima de 2h. 📊", 3),
+               _msg("Pedro Sanches", "Patrocinador interessado nas rotas de "
+                    "lazer — proposta preliminar na mesa.", 1)],
               [("piloto-netsky-resultados.pdf", 1_900_000, "Renata Farias", 40),
-               ("roteiro-comunicacao-bordo.docx", 320_000, "Pedro Sanches", 21)],
+               ("roteiro-comunicacao-bordo.docx", 320_000, "Pedro Sanches", 21),
+               ("metricas-piloto-mes1.xlsx", 540_000, "Renata Farias", 2)],
               [("Fechar escopo do piloto com a NetSky Telecom", "Renata Farias",
                 "concluído"),
                ("Aprovar identidade do portal de bordo", "Pedro Sanches",
                 "concluído"),
                ("Medir consumo de banda por rota", "Lucas Ferreira", "em andamento"),
                ("Definir plano de expansão da frota", "Renata Farias", "pendente"),
-               ("Negociar patrocínio nas rotas de lazer", None, "pendente")],
+               ("Negociar patrocínio nas rotas de lazer", None, "pendente"),
+               ("Analisar métricas do primeiro mês do piloto", "Renata Farias",
+                "em andamento"),
+               ("Fechar contrato de patrocínio das rotas de lazer", "Pedro Sanches",
+                "pendente")],
               meetings=[{"id": "M-01", "title": "Checkpoint do piloto NetSky",
                          "when": (now + timedelta(days=1)).replace(
                              hour=11, minute=0, second=0, microsecond=0),
@@ -1066,15 +1182,30 @@ def seed_state():
                _msg("Bianca Melo", "Protótipo do toque único testado com 8 "
                     "clientes: 7 completaram sem ajuda. 🎯", 30),
                _msg("Marina Costa", "Comunicação do lançamento: sugiro campanha "
-                    "focada em quem viaja a trabalho — são 60% dos check-ins.", 8)],
+                    "focada em quem viaja a trabalho — são 60% dos check-ins.", 8),
+               _msg("Tiago Alves", "Biometria homologada com a segurança da "
+                    "informação — sem ressalvas. ✅", 6),
+               _msg("Marina Costa", "Roteiro do vídeo de lançamento na v1: 20 "
+                    "segundos, foco total no 'um toque'.", 2)],
               [("fluxo-checkin-v2.fig", 2_200_000, "Bianca Melo", 28),
-               ("funil-checkin-atual.xlsx", 760_000, "Tiago Alves", 65)],
+               ("funil-checkin-atual.xlsx", 760_000, "Tiago Alves", 65),
+               ("roteiro-video-lancamento.docx", 290_000, "Marina Costa", 2)],
               [("Mapear funil atual de check-in", "Tiago Alves", "concluído"),
                ("Testar protótipo com clientes reais", "Bianca Melo", "concluído"),
                ("Implementar documento salvo com biometria", "Lucas Ferreira",
                 "em andamento"),
                ("Definir campanha de lançamento", "Marina Costa", "pendente"),
-               ("Homologar com a operação de aeroportos", None, "pendente")],
+               ("Homologar com a operação de aeroportos", None, "pendente"),
+               ("Homologar biometria com a segurança da informação", "Tiago Alves",
+                "concluído"),
+               ("Produzir vídeo de lançamento de 20s", "Marina Costa", "pendente")],
+              meetings=[{"id": "M-01", "title": "Demo da sprint 1 para o time",
+                         "when": (now - timedelta(days=2)).replace(
+                             hour=16, minute=0, second=0, microsecond=0),
+                         "attendees": ["Tiago Alves", "Lucas Ferreira",
+                                       "Bianca Melo"],
+                         "link": "meet.google.com/chk-spr-208", "ai": True,
+                         "created_by": "Tiago Alves"}],
               conns={"github": {"connected": True, "detail": "azul/checkin-app"}}),
         _proj("AZ-009", "Rota Inverno Serra Gaúcha", "Malha & Rotas",
               "Voos extras para a temporada de inverno na Serra Gaúcha, em "
@@ -1085,15 +1216,24 @@ def seed_state():
               [_msg("Otávio Ramos", "Estudo de demanda fechado: procura 40% acima "
                     "do inverno passado. Proposta é dobrar frequências em julho.", 44),
                _msg("Marina Costa", "Serra Parques Turismo topou co-produzir o "
-                    "material de divulgação — reunião com eles na sexta.", 12)],
-              [("estudo-demanda-inverno.pdf", 1_500_000, "Otávio Ramos", 42)],
+                    "material de divulgação — reunião com eles na sexta.", 12),
+               _msg("Otávio Ramos", "Aeroporto de Caxias confirmou capacidade "
+                    "para o dobro de frequências em julho. 🏔️", 8),
+               _msg("Caio Nogueira", "Página das rotas de inverno pronta em "
+                    "staging — falta a foto oficial da Serra Parques.", 3)],
+              [("estudo-demanda-inverno.pdf", 1_500_000, "Otávio Ramos", 42),
+               ("capacidade-aeroportos-regiao.pdf", 830_000, "Otávio Ramos", 7)],
               [("Fechar estudo de demanda da temporada", "Otávio Ramos",
                 "concluído"),
                ("Aprovar malha extra com a operação", "Otávio Ramos",
                 "em andamento"),
                ("Co-produzir divulgação com a Serra Parques", "Marina Costa",
                 "em andamento"),
-               ("Publicar voos extras no site", "Caio Nogueira", "pendente")],
+               ("Publicar voos extras no site", "Caio Nogueira", "pendente"),
+               ("Confirmar capacidade dos aeroportos da região", "Otávio Ramos",
+                "concluído"),
+               ("Fechar calendário de divulgação regional", "Marina Costa",
+                "pendente")],
               meetings=[{"id": "M-01",
                          "title": "Alinhamento com a Serra Parques Turismo",
                          "when": (now + timedelta(days=4)).replace(
@@ -1111,15 +1251,30 @@ def seed_state():
                     "aprovada no laboratório da BioFrio. Próximo passo é o voo "
                     "de validação. 🧊", 50),
                _msg("Juliana Prado", "Material comercial para farmacêuticas em "
-                    "rascunho — foco em confiabilidade, não em preço.", 16)],
-              [("homologacao-termica.pdf", 2_800_000, "Carlos Menezes", 48)],
+                    "rascunho — foco em confiabilidade, não em preço.", 16),
+               _msg("Bianca Melo", "Painel de temperatura em tempo real no ar "
+                    "no ambiente interno — sensores reportando a cada 30s. 🌡️", 9),
+               _msg("Carlos Menezes", "Voo de validação marcado: carga simulada "
+                    "com sensores da BioFrio na próxima quinta.", 2)],
+              [("homologacao-termica.pdf", 2_800_000, "Carlos Menezes", 48),
+               ("especificacao-sensores.pdf", 1_100_000, "Bianca Melo", 8)],
               [("Homologar contêineres refrigerados", "Carlos Menezes",
                 "concluído"),
                ("Executar voo de validação com carga real", "Carlos Menezes",
                 "em andamento"),
                ("Fechar SLA com a BioFrio Distribuidora", None, "pendente"),
                ("Produzir material comercial do serviço", "Juliana Prado",
-                "pendente")],
+                "pendente"),
+               ("Instrumentar contêiner com sensores", "Bianca Melo",
+                "concluído"),
+               ("Publicar painel de temperatura em produção", "Bianca Melo",
+                "em andamento")],
+              meetings=[{"id": "M-01", "title": "Go/no-go do voo de validação",
+                         "when": (now + timedelta(days=3)).replace(
+                             hour=9, minute=0, second=0, microsecond=0),
+                         "attendees": ["Carlos Menezes", "Bianca Melo"],
+                         "link": "meet.google.com/cdf-voo-210", "ai": True,
+                         "created_by": "Carlos Menezes"}],
               conns={"jira": {"connected": True,
                               "detail": "logistica.atlassian.net"}}),
         _proj("AZ-011", "Campanha Dia dos Pais 2026", "Marketing",
@@ -1132,14 +1287,22 @@ def seed_state():
                _msg("Pedro Sanches", "Plano de mídia digital fechado em 3 praças; "
                     "falta só a verba da ativação nos aeroportos.", 27),
                _msg("Marina Costa", "Roteiro do filme na v2 — encurtei a abertura "
-                    "e o embarque surpresa ganhou mais tempo de tela.", 9)],
+                    "e o embarque surpresa ganhou mais tempo de tela.", 9),
+               _msg("Camila Duarte", "Produtora contratada! Diária de filmagem "
+                    "confirmada para o dia 28, em aeroporto real. 🎬", 5),
+               _msg("Pedro Sanches", "Verba da ativação aprovada pela direção — "
+                    "podemos orçar os três aeroportos do plano. 🎉", 1)],
               [("conceito-dia-dos-pais.pptx", 4_600_000, "Camila Duarte", 52),
-               ("plano-midia-digital.xlsx", 540_000, "Pedro Sanches", 26)],
+               ("plano-midia-digital.xlsx", 540_000, "Pedro Sanches", 26),
+               ("cronograma-producao-filme.xlsx", 410_000, "Camila Duarte", 4)],
               [("Aprovar conceito criativo da campanha", "Camila Duarte",
                 "concluído"),
                ("Fechar plano de mídia digital", "Pedro Sanches", "concluído"),
                ("Produzir filme de 30s", "Marina Costa", "em andamento"),
-               ("Orçar ativação nos aeroportos", None, "pendente")],
+               ("Orçar ativação nos aeroportos", None, "pendente"),
+               ("Contratar produtora do filme", "Camila Duarte", "concluído"),
+               ("Roteirizar ativação de embarque surpresa", "Pedro Sanches",
+                "em andamento")],
               meetings=[{"id": "M-01", "title": "Aprovação do conceito criativo",
                          "when": (now - timedelta(days=1)).replace(
                              hour=15, minute=0, second=0, microsecond=0),
@@ -1163,14 +1326,28 @@ def seed_state():
                     "a meta é saber a nota do voo antes do cliente sair do "
                     "aeroporto.", 33),
                _msg("Bianca Melo", "Push de pesquisa disparando 10 min após o "
-                    "pouso no ambiente de testes. ✅", 7)],
-              [("prototipo-painel-nps.fig", 1_300_000, "Bianca Melo", 6)],
+                    "pouso no ambiente de testes. ✅", 7),
+               _msg("Renata Farias", "Meta batida no teste: 41% de resposta — "
+                    "4 vezes o que o e-mail atual entrega. 🎯", 4),
+               _msg("Bianca Melo", "Alerta de nota baixa chega pra base em 90 "
+                    "segundos no ambiente de teste.", 1)],
+              [("prototipo-painel-nps.fig", 1_300_000, "Bianca Melo", 6),
+               ("resultados-teste-push.pdf", 470_000, "Renata Farias", 3)],
               [("Definir pergunta única e escala da pesquisa", "Renata Farias",
                 "concluído"),
                ("Disparar push pós-pouso no ambiente de testes", "Bianca Melo",
                 "em andamento"),
                ("Construir painel ao vivo por rota", "Bianca Melo", "pendente"),
-               ("Criar alerta para equipes de aeroporto", None, "pendente")]),
+               ("Criar alerta para equipes de aeroporto", None, "pendente"),
+               ("Validar taxa de resposta no teste", "Renata Farias",
+                "concluído"),
+               ("Integrar alerta com as bases regionais", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Rollout do painel com as bases",
+                         "when": (now + timedelta(days=4)).replace(
+                             hour=14, minute=0, second=0, microsecond=0),
+                         "attendees": ["Renata Farias", "Bianca Melo"],
+                         "link": "meet.google.com/nps-bas-212", "ai": True,
+                         "created_by": "Renata Farias"}]),
         _proj("AZ-013", "Migração do Data Lake", "TI & Digital",
               "Migração dos dados operacionais para o novo data lake: pipelines "
               "reescritos, custo de armazenamento 40% menor e dados de voo "
@@ -1183,16 +1360,24 @@ def seed_state():
                     "cruzada com o ambiente antigo termina quinta.", 18),
                _msg("Lucas Ferreira", "Atenção: os dashboards da operação ainda "
                     "apontam para o lake antigo — precisamos de um plano de "
-                    "virada sem janela de apagão.", 4)],
+                    "virada sem janela de apagão.", 4),
+               _msg("Tiago Alves", "Validação cruzada: 99,97% de consistência. "
+                    "Restam só 2 pipelines de exceção. 📐", 2),
+               _msg("Lucas Ferreira", "Plano de virada rascunhado: dashboards "
+                    "migram em 3 ondas, sempre na madrugada de terça.", 1)],
               [("arquitetura-data-lake.pdf", 3_100_000, "Tiago Alves", 72),
-               ("plano-migracao-fase2.xlsx", 890_000, "Caio Nogueira", 17)],
+               ("plano-migracao-fase2.xlsx", 890_000, "Caio Nogueira", 17),
+               ("plano-virada-3-ondas.pdf", 640_000, "Lucas Ferreira", 1)],
               [("Migrar dados de pontualidade", "Tiago Alves", "concluído"),
                ("Reescrever pipelines de bagagem", "Caio Nogueira", "concluído"),
                ("Validar consistência com o ambiente antigo", "Caio Nogueira",
                 "em andamento"),
                ("Planejar virada dos dashboards da operação", "Lucas Ferreira",
                 "em andamento"),
-               ("Desligar o lake antigo", None, "pendente")],
+               ("Desligar o lake antigo", None, "pendente"),
+               ("Tratar os 2 pipelines de exceção", "Caio Nogueira",
+                "em andamento"),
+               ("Comunicar janelas de virada às áreas", None, "pendente")],
               meetings=[{"id": "M-01", "title": "Go/no-go da fase 2",
                          "when": (now + timedelta(days=5)).replace(
                              hour=16, minute=0, second=0, microsecond=0),
@@ -1209,13 +1394,28 @@ def seed_state():
               [_msg("Fernanda Rocha", "Bloco Alvorada Produções confirmou "
                     "exclusividade do camarote para nossos pacotes. 🎉", 20),
                _msg("Pedro Sanches", "Página de vendas em rascunho; sugiro abrir "
-                    "pré-reserva antes do lançamento oficial.", 10)],
-              [("proposta-camarote-alvorada.pdf", 2_100_000, "Fernanda Rocha", 19)],
+                    "pré-reserva antes do lançamento oficial.", 10),
+               _msg("Fernanda Rocha", "Pré-reserva aberta primeiro para a base "
+                    "de clientes do Nordeste — e-mail sai amanhã. 🎉", 6),
+               _msg("Caio Nogueira", "Malha extra: 14 voos adicionais na semana "
+                    "da folia. Aprovação da operação em análise.", 2)],
+              [("proposta-camarote-alvorada.pdf", 2_100_000, "Fernanda Rocha", 19),
+               ("simulacao-malha-folia.xlsx", 780_000, "Caio Nogueira", 2)],
               [("Fechar exclusividade do camarote", "Fernanda Rocha",
                 "concluído"),
                ("Montar página de pré-reserva", "Pedro Sanches", "em andamento"),
                ("Definir malha extra do período", "Caio Nogueira", "pendente"),
-               ("Precificar os três formatos de pacote", None, "pendente")],
+               ("Precificar os três formatos de pacote", None, "pendente"),
+               ("Abrir pré-reserva para a base do Nordeste", "Pedro Sanches",
+                "concluído"),
+               ("Aprovar 14 voos extras com a operação", "Caio Nogueira",
+                "em andamento")],
+              meetings=[{"id": "M-01", "title": "Fechamento dos formatos de pacote",
+                         "when": (now + timedelta(days=5)).replace(
+                             hour=10, minute=0, second=0, microsecond=0),
+                         "attendees": ["Fernanda Rocha", "Pedro Sanches"],
+                         "link": "meet.google.com/crn-slv-214", "ai": True,
+                         "created_by": "Fernanda Rocha"}],
               conns={"gdrive": {"connected": True,
                                 "detail": "Pasta • Carnaval Salvador"}}),
         _proj("AZ-015", "Manual da Marca 3.0", "Marketing",
@@ -1228,9 +1428,14 @@ def seed_state():
                _msg("Juliana Prado", "Capítulo de tom de voz em revisão — cada "
                     "vertical ganha exemplos prontos de post e e-mail.", 14),
                _msg("Sandra Oliveira", "Peço um capítulo curto de acessibilidade: "
-                    "contraste, legenda e leitura de tela como padrão.", 6)],
+                    "contraste, legenda e leitura de tela como padrão.", 6),
+               _msg("Juliana Prado", "Versão 3.0 diagramada! Revisão final "
+                    "circula amanhã para a diretoria. 📘", 3),
+               _msg("Camila Duarte", "Depois da aprovação, roadshow pelas "
+                    "verticais — 30 minutos por time, exemplos práticos.", 1)],
               [("auditoria-uso-da-marca.pdf", 5_400_000, "Camila Duarte", 58),
-               ("manual-marca-v3-rascunho.pdf", 7_200_000, "Juliana Prado", 13)],
+               ("manual-marca-v3-rascunho.pdf", 7_200_000, "Juliana Prado", 13),
+               ("manual-v3-diagramado.pdf", 9_800_000, "Juliana Prado", 2)],
               [("Concluir auditoria de uso da marca", "Camila Duarte",
                 "concluído"),
                ("Escrever capítulo de tom de voz por canal", "Juliana Prado",
@@ -1238,7 +1443,18 @@ def seed_state():
                ("Incluir capítulo de acessibilidade", "Juliana Prado",
                 "em andamento"),
                ("Validar manual com as seis verticais", "Sandra Oliveira",
+                "pendente"),
+               ("Diagramar a versão final do manual", "Juliana Prado",
+                "concluído"),
+               ("Agendar roadshow pelas verticais", "Sandra Oliveira",
                 "pendente")],
+              meetings=[{"id": "M-01", "title": "Revisão do capítulo de tom de voz",
+                         "when": (now - timedelta(days=3)).replace(
+                             hour=10, minute=0, second=0, microsecond=0),
+                         "attendees": ["Camila Duarte", "Juliana Prado",
+                                       "Sandra Oliveira"],
+                         "link": "meet.google.com/mnl-tom-215", "ai": True,
+                         "created_by": "Camila Duarte"}],
               conns={"figma": {"connected": True, "detail": "Marca • Azul 3.0"}}),
         _proj("AZ-016", "Sala VIP Recife", "Experiência do Cliente",
               "Nova sala VIP no terminal de Recife: 400 m², gastronomia regional "
@@ -1248,14 +1464,22 @@ def seed_state():
               [_msg("Renata Farias", "Planta aprovada pela concessionária do "
                     "aeroporto — obra pode começar em agosto. 🏗️", 66),
                _msg("Pedro Sanches", "Sugestão: cardápio assinado por chef "
-                    "pernambucano, vira história pra imprensa local.", 23)],
-              [("planta-sala-vip-recife.pdf", 3_900_000, "Renata Farias", 64)],
+                    "pernambucano, vira história pra imprensa local.", 23),
+               _msg("Renata Farias", "Construtora escolhida entre 3 propostas — "
+                    "cronograma de 90 dias de obra. 🏗️", 10),
+               _msg("Bianca Melo", "Moodboard da ambientação pronto: referências "
+                    "regionais sem cair no clichê.", 4)],
+              [("planta-sala-vip-recife.pdf", 3_900_000, "Renata Farias", 64),
+               ("cronograma-obra-90-dias.pdf", 1_050_000, "Renata Farias", 9)],
               [("Aprovar planta com a concessionária", "Renata Farias",
                 "concluído"),
                ("Fechar operador de gastronomia regional", "Renata Farias",
                 "em andamento"),
                ("Definir critérios de acesso", "Pedro Sanches", "pendente"),
-               ("Projetar sinalização e ambientação", "Bianca Melo", "pendente")],
+               ("Projetar sinalização e ambientação", "Bianca Melo", "pendente"),
+               ("Escolher construtora da obra", "Renata Farias", "concluído"),
+               ("Aprovar moodboard de ambientação", "Bianca Melo",
+                "em andamento")],
               meetings=[{"id": "M-01", "title": "Kickoff da obra com a construtora",
                          "when": (now + timedelta(days=6)).replace(
                              hour=14, minute=0, second=0, microsecond=0),
@@ -1273,9 +1497,14 @@ def seed_state():
                     "entressafra da malha. Cronograma de plantio fechado. 🌽", 36),
                _msg("Agrônomo Consultor", "Solo analisado: produtividade estimada "
                     "de 9,5 t/ha. Maquinário da cooperativa disponível a partir "
-                    "de setembro.", 12)],
+                    "de setembro.", 12),
+               _msg("Otávio Ramos", "Seguro agrícola cotado em 3 seguradoras — "
+                    "fechamos com a de menor franquia. Tudo caminhando. ✅", 7),
+               _msg("Agrônomo Consultor", "Janela ideal de plantio: 20/09 a "
+                    "10/10. Maquinário reservado junto à cooperativa.", 2)],
               [("cronograma-safra-2027.xlsx", 720_000, "Otávio Ramos", 34),
-               ("analise-solo-terrenos.pdf", 2_600_000, "Agrônomo Consultor", 11)],
+               ("analise-solo-terrenos.pdf", 2_600_000, "Agrônomo Consultor", 11),
+               ("cotacao-seguro-agricola.pdf", 940_000, "Otávio Ramos", 6)],
               [("Arrendar terrenos junto aos aeroportos regionais", "Otávio Ramos",
                 "concluído"),
                ("Analisar solo e produtividade esperada", "Agrônomo Consultor",
@@ -1283,7 +1512,17 @@ def seed_state():
                ("Assinar contrato com a Cooperativa Vale Dourado", "Otávio Ramos",
                 "em andamento"),
                ("Comprar sementes e insumos da safra", None, "pendente"),
-               ("Planejar escoamento da colheita", None, "pendente")]),
+               ("Planejar escoamento da colheita", None, "pendente"),
+               ("Contratar seguro agrícola da safra", "Otávio Ramos",
+                "concluído"),
+               ("Negociar venda antecipada da produção", None, "pendente")],
+              meetings=[{"id": "M-01",
+                         "title": "Visita técnica à Cooperativa Vale Dourado",
+                         "when": (now - timedelta(days=2)).replace(
+                             hour=8, minute=0, second=0, microsecond=0),
+                         "attendees": ["Otávio Ramos", "Agrônomo Consultor"],
+                         "link": "meet.google.com/mlh-cop-217", "ai": True,
+                         "created_by": "Otávio Ramos"}]),
         _proj("AZ-018", "Bagagem Rastreada ao Vivo", "TI & Digital",
               "Rastreamento da mala em tempo real no app, do despacho à esteira, "
               "com notificação a cada etapa e alerta de conexão apertada.",
@@ -1292,13 +1531,27 @@ def seed_state():
               [_msg("Tiago Alves", "Leitores instalados em Campinas e Recife — "
                     "cobertura de 60% dos volumes já no piloto. 🧳", 58),
                _msg("Caio Nogueira", "Tela de trajeto da mala no app em revisão; "
-                    "notificação de esteira sai nesta sprint.", 16)],
-              [("cobertura-leitores.xlsx", 480_000, "Tiago Alves", 55)],
+                    "notificação de esteira sai nesta sprint.", 16),
+               _msg("Tiago Alves", "Conexões apertadas: alerta prioriza malas "
+                    "com menos de 40 minutos de janela. Regra documentada.", 8),
+               _msg("Caio Nogueira", "Beta fechado com 500 clientes começa "
+                    "segunda — convites saindo hoje. 🧳", 2)],
+              [("cobertura-leitores.xlsx", 480_000, "Tiago Alves", 55),
+               ("regras-alerta-conexao.pdf", 380_000, "Tiago Alves", 7)],
               [("Instalar leitores em Campinas e Recife", "Tiago Alves",
                 "concluído"),
                ("Publicar tela de trajeto no app", "Caio Nogueira", "concluído"),
                ("Ativar notificações por etapa", "Caio Nogueira", "em andamento"),
-               ("Expandir leitores para mais 6 bases", None, "pendente")],
+               ("Expandir leitores para mais 6 bases", None, "pendente"),
+               ("Definir regra de alerta de conexão apertada", "Tiago Alves",
+                "concluído"),
+               ("Rodar beta com 500 clientes", "Caio Nogueira", "em andamento")],
+              meetings=[{"id": "M-01", "title": "Leitura dos resultados do beta",
+                         "when": (now + timedelta(days=8)).replace(
+                             hour=15, minute=0, second=0, microsecond=0),
+                         "attendees": ["Tiago Alves", "Caio Nogueira"],
+                         "link": "meet.google.com/bgg-bet-218", "ai": True,
+                         "created_by": "Tiago Alves"}],
               conns={"github": {"connected": True, "detail": "azul/bagagem-live"}}),
         _proj("AZ-019", "Voos Noturnos Amazônia", "Malha & Rotas",
               "Frequências noturnas para capitais da Amazônia com apoio do "
@@ -1309,15 +1562,28 @@ def seed_state():
               [_msg("Otávio Ramos", "Slots noturnos aprovados em Manaus e Belém. "
                     "Falta fechar o acordo de carga essencial com o Instituto.", 30),
                _msg("Marina Costa", "História linda pra marca: o voo que leva "
-                    "vacina de dia vira o que traz açaí de madrugada. 📝", 10)],
-              [("estudo-slots-noturnos.pdf", 1_100_000, "Otávio Ramos", 28)],
+                    "vacina de dia vira o que traz açaí de madrugada. 📝", 10),
+               _msg("Otávio Ramos", "Instituto Rio Negro assina semana que vem — "
+                    "carga essencial ganha prioridade de porão.", 6),
+               _msg("Marina Costa", "Release da rota noturna rascunhado; embargo "
+                    "combinado até a assinatura.", 2)],
+              [("estudo-slots-noturnos.pdf", 1_100_000, "Otávio Ramos", 28),
+               ("minuta-acordo-instituto.docx", 460_000, "Otávio Ramos", 5)],
               [("Garantir slots noturnos em Manaus e Belém", "Otávio Ramos",
                 "concluído"),
                ("Fechar acordo com o Instituto Rio Negro", "Otávio Ramos",
                 "em andamento"),
                ("Planejar narrativa da rota para imprensa", "Marina Costa",
                 "em andamento"),
-               ("Precificar carga essencial no porão", None, "pendente")]),
+               ("Precificar carga essencial no porão", None, "pendente"),
+               ("Redigir release do lançamento", "Marina Costa", "em andamento"),
+               ("Definir tabela de prioridade do porão", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Assinatura com o Instituto Rio Negro",
+                         "when": (now + timedelta(days=6)).replace(
+                             hour=11, minute=0, second=0, microsecond=0),
+                         "attendees": ["Otávio Ramos", "Marina Costa"],
+                         "link": "meet.google.com/amz-ins-219", "ai": True,
+                         "created_by": "Otávio Ramos"}]),
         _proj("AZ-020", "Parceria Locadoras de Carro", "Azul Viagens",
               "Reserva de carro junto com o voo: integração com a RodaLivre "
               "Locadora, tarifa combinada e retirada expressa no desembarque.",
@@ -1326,15 +1592,29 @@ def seed_state():
               [_msg("Fernanda Rocha", "RodaLivre topou balcão expresso nos 5 "
                     "maiores destinos de lazer. Contrato em revisão. 🚗", 18),
                _msg("Juliana Prado", "Testei o fluxo concorrente: nosso combo "
-                    "voo+carro pode fechar em 2 telas, contra 6 deles.", 8)],
-              [("contrato-rodalivre-minuta.docx", 540_000, "Fernanda Rocha", 17)],
+                    "voo+carro pode fechar em 2 telas, contra 6 deles.", 8),
+               _msg("Fernanda Rocha", "Contrato assinado com a RodaLivre! ✍️ "
+                    "Integração técnica pode começar imediatamente.", 5),
+               _msg("Caio Nogueira", "API de disponibilidade respondendo em "
+                    "300ms no sandbox — dá pra mostrar carro real na busca.", 1)],
+              [("contrato-rodalivre-minuta.docx", 540_000, "Fernanda Rocha", 17),
+               ("contrato-rodalivre-assinado.pdf", 690_000, "Fernanda Rocha", 4)],
               [("Fechar contrato com a RodaLivre Locadora", "Fernanda Rocha",
                 "concluído"),
                ("Desenhar fluxo de reserva em 2 telas", "Juliana Prado",
                 "em andamento"),
                ("Integrar disponibilidade em tempo real", "Caio Nogueira",
                 "pendente"),
-               ("Definir comunicação do lançamento", None, "pendente")]),
+               ("Definir comunicação do lançamento", None, "pendente"),
+               ("Testar API da locadora no sandbox", "Caio Nogueira",
+                "concluído"),
+               ("Montar balcão expresso nos 5 destinos", None, "pendente")],
+              meetings=[{"id": "M-01", "title": "Kickoff técnico da integração",
+                         "when": (now + timedelta(days=2)).replace(
+                             hour=9, minute=30, second=0, microsecond=0),
+                         "attendees": ["Fernanda Rocha", "Caio Nogueira"],
+                         "link": "meet.google.com/rdl-int-220", "ai": True,
+                         "created_by": "Fernanda Rocha"}]),
         _proj("AZ-021", "Copa do Nordeste 2027", "Marketing",
               "Patrocínio da Copa do Nordeste: marca no gramado, aeronave "
               "adesivada com os times finalistas e ação de embarque nos jogos "
@@ -1344,15 +1624,23 @@ def seed_state():
               [_msg("Camila Duarte", "Proposta da Liga Nordeste recebida: cota "
                     "master com aeronave adesivada. Avaliando contrapartidas. ⚽", 48),
                _msg("Marina Costa", "Levantei o alcance das últimas 3 edições — "
-                    "audiência cresceu 25% ao ano. Números no drive.", 20)],
+                    "audiência cresceu 25% ao ano. Números no drive.", 20),
+               _msg("Camila Duarte", "Contrapartida extra conquistada: naming do "
+                    "troféu de artilheiro. ⚽", 9),
+               _msg("Pedro Sanches", "Orçamento da adesivagem em mãos: 2 "
+                    "fornecedores, 18% de diferença entre eles.", 3)],
               [("proposta-cota-master.pdf", 2_300_000, "Camila Duarte", 45),
-               ("alcance-edicoes-anteriores.xlsx", 610_000, "Marina Costa", 19)],
+               ("alcance-edicoes-anteriores.xlsx", 610_000, "Marina Costa", 19),
+               ("orcamento-adesivagem.xlsx", 520_000, "Pedro Sanches", 2)],
               [("Analisar proposta de cota master", "Camila Duarte", "concluído"),
                ("Levantar alcance das edições anteriores", "Marina Costa",
                 "concluído"),
                ("Negociar contrapartidas de mídia", "Camila Duarte",
                 "em andamento"),
-               ("Orçar adesivagem da aeronave", "Pedro Sanches", "pendente")],
+               ("Orçar adesivagem da aeronave", "Pedro Sanches", "pendente"),
+               ("Definir aeronave para adesivagem", "Pedro Sanches",
+                "concluído"),
+               ("Redigir contrato de patrocínio", None, "pendente")],
               meetings=[{"id": "M-01", "title": "Negociação com a Liga Nordeste",
                          "when": (now + timedelta(days=2)).replace(
                              hour=16, minute=30, second=0, microsecond=0),
@@ -1368,14 +1656,28 @@ def seed_state():
               [_msg("Camila Duarte", "Hoje o cliente não recebe nada depois do "
                     "voo. Começamos simples: obrigado + pesquisa + 1 sugestão.", 24),
                _msg("Rafael Lima", "Rascunhei 3 variações de assunto — teste A/B "
-                    "pronto pra rodar no primeiro disparo. ✉️", 7)],
-              [("regua-pos-voo-v1.pdf", 890_000, "Rafael Lima", 6)],
+                    "pronto pra rodar no primeiro disparo. ✉️", 7),
+               _msg("Rafael Lima", "Teste interno rodado: 47% de abertura na "
+                    "variação B. 🎯", 3),
+               _msg("Camila Duarte", "Primeiro disparo piloto vai para 22 mil "
+                    "clientes da ponte aérea — público perfeito pra medir.", 1)],
+              [("regua-pos-voo-v1.pdf", 890_000, "Rafael Lima", 6),
+               ("resultados-teste-interno.xlsx", 340_000, "Rafael Lima", 2)],
               [("Definir os 3 momentos da régua", "Camila Duarte", "concluído"),
                ("Escrever variações para teste A/B", "Rafael Lima",
                 "em andamento"),
                ("Integrar dados de destino no disparo", None, "pendente"),
                ("Medir abertura e conversão do piloto", "Rafael Lima",
-                "pendente")]),
+                "pendente"),
+               ("Rodar teste interno de assunto", "Rafael Lima", "concluído"),
+               ("Selecionar público do disparo piloto", "Camila Duarte",
+                "em andamento")],
+              meetings=[{"id": "M-01", "title": "Leitura do disparo piloto",
+                         "when": (now + timedelta(days=4)).replace(
+                             hour=16, minute=0, second=0, microsecond=0),
+                         "attendees": ["Camila Duarte", "Rafael Lima"],
+                         "link": "meet.google.com/eml-pil-222", "ai": True,
+                         "created_by": "Camila Duarte"}]),
         _proj("AZ-023", "Frota Verde — SAF", "Azul Logística",
               "Uso de combustível sustentável de aviação nos voos cargueiros: "
               "acordo de fornecimento, certificação e selo verde para clientes "
@@ -1386,13 +1688,28 @@ def seed_state():
                     "10% dos voos cargueiros em 2027. Certificação em análise. 🌱",
                     72),
                _msg("Carlos Menezes", "Clientes corporativos perguntam do selo "
-                    "verde toda semana — isso vira argumento comercial forte.", 26)],
-              [("acordo-saf-minuta.pdf", 1_700_000, "Carlos Menezes", 70)],
+                    "verde toda semana — isso vira argumento comercial forte.", 26),
+               _msg("Carlos Menezes", "Certificadora concluiu a auditoria "
+                    "inicial — relatório completo em 10 dias. 🌱", 12),
+               _msg("Jurídico Logística", "Contrato de fornecimento revisado; "
+                    "incluímos cláusula de volume flexível por trimestre.", 5)],
+              [("acordo-saf-minuta.pdf", 1_700_000, "Carlos Menezes", 70),
+               ("relatorio-pre-auditoria.pdf", 1_250_000, "Carlos Menezes", 11)],
               [("Garantir volume de SAF para 2027", "Carlos Menezes", "concluído"),
                ("Obter certificação da operação", "Carlos Menezes",
                 "em andamento"),
                ("Criar selo verde para clientes corporativos", None, "pendente"),
-               ("Precificar o adicional sustentável", None, "pendente")]),
+               ("Precificar o adicional sustentável", None, "pendente"),
+               ("Passar pela auditoria inicial da certificadora", "Carlos Menezes",
+                "concluído"),
+               ("Assinar contrato de fornecimento", "Jurídico Logística",
+                "em andamento")],
+              meetings=[{"id": "M-01", "title": "Selo verde — revisão com clientes",
+                         "when": (now + timedelta(days=9)).replace(
+                             hour=14, minute=0, second=0, microsecond=0),
+                         "attendees": ["Carlos Menezes", "Jurídico Logística"],
+                         "link": "meet.google.com/saf-sel-223", "ai": True,
+                         "created_by": "Carlos Menezes"}]),
         _proj("AZ-024", "Boas-vindas de Novos Membros", "Azul Fidelidade",
               "Jornada de boas-vindas dos primeiros 90 dias: e-mails de "
               "ativação, tour guiado no app e meta de primeira utilização em "
@@ -1402,12 +1719,26 @@ def seed_state():
               [_msg("Beatriz Nunes", "40% dos novos membros nunca fazem a "
                     "primeira utilização — a jornada ataca exatamente isso.", 40),
                _msg("Rafael Lima", "Tour guiado do app escrito; teste com 12 "
-                    "clientes na quinta. 📱", 14)],
-              [("jornada-90-dias.pdf", 1_200_000, "Beatriz Nunes", 38)],
+                    "clientes na quinta. 📱", 14),
+               _msg("Beatriz Nunes", "Teste feito: 9 de 12 completaram o tour. "
+                    "O atrito está concentrado na etapa 3.", 6),
+               _msg("Rafael Lima", "Etapa 3 reescrita com metade dos passos — "
+                    "nova rodada de teste marcada. ✍️", 2)],
+              [("jornada-90-dias.pdf", 1_200_000, "Beatriz Nunes", 38),
+               ("relatorio-teste-tour.pdf", 610_000, "Beatriz Nunes", 5)],
               [("Mapear os 3 momentos de abandono", "Beatriz Nunes", "concluído"),
                ("Escrever tour guiado do app", "Rafael Lima", "concluído"),
                ("Rodar teste com clientes reais", "Rafael Lima", "em andamento"),
-               ("Automatizar régua de ativação", None, "pendente")]),
+               ("Automatizar régua de ativação", None, "pendente"),
+               ("Reduzir atrito da etapa 3 do tour", "Rafael Lima", "concluído"),
+               ("Definir meta de ativação em 30 dias", "Beatriz Nunes",
+                "pendente")],
+              meetings=[{"id": "M-01", "title": "Go-live da jornada de boas-vindas",
+                         "when": (now + timedelta(days=7)).replace(
+                             hour=10, minute=0, second=0, microsecond=0),
+                         "attendees": ["Beatriz Nunes", "Rafael Lima"],
+                         "link": "meet.google.com/bvn-glv-224", "ai": True,
+                         "created_by": "Beatriz Nunes"}]),
         _proj("AZ-025", "Manutenção Preditiva com IA", "TI & Digital",
               "Sensores da frota alimentando modelos de predição de falhas: "
               "manutenção antes da quebra e menos cancelamentos por "
@@ -1417,15 +1748,24 @@ def seed_state():
               [_msg("Tiago Alves", "Modelo piloto previu 3 das 4 últimas trocas "
                     "de componente com 12 dias de antecedência. 📈", 80),
                _msg("Lucas Ferreira", "Pipeline de telemetria estável; próximo "
-                    "passo é o alerta direto para a equipe de manutenção.", 21)],
-              [("resultados-modelo-piloto.pdf", 2_000_000, "Tiago Alves", 78)],
+                    "passo é o alerta direto para a equipe de manutenção.", 21),
+               _msg("Tiago Alves", "Manutenção topou o piloto assistido: alertas "
+                    "revisados por humanos durante 60 dias antes do automático.", 10),
+               _msg("Lucas Ferreira", "Dashboard de componentes críticos no ar "
+                    "para o time de frota. 📈", 3)],
+              [("resultados-modelo-piloto.pdf", 2_000_000, "Tiago Alves", 78),
+               ("especificacao-dashboard.pdf", 480_000, "Lucas Ferreira", 2)],
               [("Treinar modelo com histórico de falhas", "Tiago Alves",
                 "concluído"),
                ("Estabilizar pipeline de telemetria", "Lucas Ferreira",
                 "em andamento"),
                ("Criar alerta para a equipe de manutenção", "Lucas Ferreira",
                 "pendente"),
-               ("Medir cancelamentos evitados no trimestre", None, "pendente")],
+               ("Medir cancelamentos evitados no trimestre", None, "pendente"),
+               ("Acordar piloto assistido com a manutenção", "Tiago Alves",
+                "concluído"),
+               ("Publicar dashboard de componentes críticos", "Lucas Ferreira",
+                "em andamento")],
               meetings=[{"id": "M-01", "title": "Revisão do modelo com a manutenção",
                          "when": (now + timedelta(days=7)).replace(
                              hour=9, minute=0, second=0, microsecond=0),
