@@ -146,8 +146,13 @@ def save_data():
                    "ncounter": ss.get("ncounter", 0),
                    "findings_meta": ss.get("findings_meta", {}),
                    "briefing": ss.get("briefing")}
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
+        # atomic write: another session reading mid-write must never see
+        # a torn file (multi-user realtime reads this file every ~2s)
+        tmp = DATA_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, default=_json_enc, ensure_ascii=False, indent=1)
+        os.replace(tmp, DATA_FILE)
+        ss._data_mtime = os.path.getmtime(DATA_FILE)
     except Exception:
         pass  # persistence must never take the app down
 
@@ -164,9 +169,37 @@ def load_data():
             st.session_state.notifications)))
         st.session_state.findings_meta = payload.get("findings_meta", {})
         st.session_state.briefing = payload.get("briefing")
+        st.session_state._data_mtime = os.path.getmtime(DATA_FILE)
         return True
     except Exception:
         return False  # missing or corrupted file → reseed
+
+
+def sync_from_disk():
+    """Reload shared state when ANOTHER session saved something new —
+    this is what lets two people chat in real time."""
+    try:
+        mtime = os.path.getmtime(DATA_FILE)
+    except OSError:
+        return False
+    if mtime <= st.session_state.get("_data_mtime", 0.0):
+        return False
+    return load_data()
+
+
+def commit_append(pid, mutate):
+    """Merge-safe write for the realtime chat paths: pull the freshest
+    shared state, RE-FETCH the project (load_data swaps in fresh dicts,
+    so any project handle captured earlier is now orphaned), apply the
+    append on that fresh object, then save. Shrinks the lost-update
+    window between two sessions to the append+write itself."""
+    sync_from_disk()
+    p = get_project(pid)
+    if p is None:
+        return False
+    mutate(p)
+    save_data()
+    return True
 
 
 # ── Notifications & invites (GitHub-style) ───────────────────────────────────
@@ -428,7 +461,12 @@ div[role="radiogroup"] label[data-selected="true"] p {color: #fff;}
 
 /* chat */
 .feed {background: #fff; border: 1px solid #E3ECF8; border-radius: 16px;
-  padding: 8px 6px; margin-top: 10px; box-shadow: 0 4px 16px rgba(11,42,91,.05);}
+  padding: 8px 6px; margin-top: 10px; box-shadow: 0 4px 16px rgba(11,42,91,.05);
+  /* Slack-style: caixa com scroll, presa na mensagem mais recente.
+     column-reverse + itens em ordem invertida = ancorado no fim. */
+  display: flex; flex-direction: column-reverse;
+  max-height: 420px; overflow-y: auto; overscroll-behavior: contain;}
+.feed > div {flex: none;}
 .daysep {display: flex; align-items: center; gap: 12px; margin: 10px 8px;}
 .daysep hr {flex: 1; border: none; border-top: 1px solid #EAF1FA; margin: 0;}
 .daysep span {color: #6A7A93; font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
@@ -2702,6 +2740,142 @@ def view_home():
 # Project workspace — chat + files + people
 # ─────────────────────────────────────────────────────────────────────────────
 
+@st.fragment(run_every=2)
+def _conversas_live(pid):
+    """Conversas em tempo real: a cada tick sincroniza do disco — duas
+    sessões (dois jurados) trocam mensagens e veem chegar sem recarregar."""
+    sync_from_disk()
+    p = get_project(pid)
+    if p is None:
+        st.info("Este projeto não está mais nesta base (demo restaurada). "
+                "Volte para 🎫 Projetos.")
+        return
+
+    ch_col, new_col = st.columns([4, 1.1])
+    channels = list(p["channels"].keys())
+    with ch_col:
+        channel = st.radio("canais", channels, horizontal=True,
+                           format_func=lambda c: f"#  {c}",
+                           key=f"ch_{p['id']}", label_visibility="collapsed")
+    if channel not in p["channels"]:
+        channel = channels[0]
+    with new_col:
+        with st.popover("＋ canal", use_container_width=True):
+            with st.form(f"newch_{p['id']}", clear_on_submit=True, border=False):
+                cname = st.text_input("Nome do canal", placeholder="ex.: contratos")
+                ch_ok = st.form_submit_button("Criar canal", type="primary")
+            if ch_ok:
+                slug = slugify(cname)
+                if slug and slug not in p["channels"]:
+                    p["channels"][slug] = []
+                    save_data()
+                    st.toast(f"Canal #{slug} criado.", icon="💬")
+                    st.rerun(scope="fragment")
+
+    if p["connectors"]["slack"]["connected"]:
+        st.caption(f"💬 Canais espelhados no Slack do time "
+                   f"({p['connectors']['slack']['detail']}) — sincronização simulada.")
+
+    msgs = p["channels"][channel]
+    if not msgs:
+        H('<div class="empty"><div class="big">💬</div>Canal novinho em folha.<br>'
+          'Dê o pontapé inicial abaixo. ✈️</div>')
+    else:
+        items = []
+        last_day = None
+        for m in msgs:
+            d = day_label(m["ts"])
+            if d != last_day:
+                items.append(f'<div class="daysep"><hr><span>{esc(d)}</span><hr></div>')
+                last_day = d
+            you = ('<span class="myou">(você)</span>'
+                   if m["author"] == CURRENT_USER else "")
+            items.append(
+                f'<div class="msg">{avatar(m["author"], 34, 12)}<div>'
+                f'<div class="mhead"><span class="mname">{esc(m["author"])}</span>{you}'
+                f'<span class="mtime">{m["ts"].strftime("%H:%M")}</span></div>'
+                f'<div class="mtext">{esc(m["text"])}</div></div></div>')
+        # .feed usa column-reverse (preso na última mensagem) → itens invertidos
+        H(f'<div class="feed">{"".join(reversed(items))}</div>')
+
+    with st.form(f"send_{p['id']}_{channel}", clear_on_submit=True, border=False):
+        c1, c2 = st.columns([6, 1])
+        txt = c1.text_input("Mensagem", key=f"msg_{p['id']}_{channel}",
+                            placeholder=f"Mensagem para #{channel}",
+                            label_visibility="collapsed")
+        sent = c2.form_submit_button("Enviar ➤", type="primary",
+                                     use_container_width=True)
+    if sent and txt.strip():
+        body = txt.strip()
+        commit_append(p["id"], lambda fp: fp["channels"].setdefault(
+            channel, []).append(_msg(CURRENT_USER, body, 0)))
+        st.rerun(scope="fragment")
+
+
+@st.fragment(run_every=3)
+def _torre_chat_live(pid):
+    """Chat da Torre em tempo real (mesma mecânica das Conversas)."""
+    sync_from_disk()
+    p = get_project(pid)
+    if p is None:
+        return
+
+    if p["torre_chat"]:
+        items = []
+        for m in p["torre_chat"]:
+            if m["who"] == "torre":
+                src = ("✨ Anil" if m.get("via") == "claude" else "regras locais")
+                who = ('<span class="mname">Torre</span>'
+                       f'<span class="myou">{src}</span>')
+                avt = ('<span class="avt avt-torre" style="width:34px;height:34px;'
+                       'font-size:14px;">✈</span>')
+            else:
+                who = (f'<span class="mname">{esc(m["author"])}</span>'
+                       + ('<span class="myou">(você)</span>'
+                          if m["author"] == CURRENT_USER else ""))
+                avt = avatar(m["author"], 34, 12)
+            body = esc(m["text"]).replace("\n", "<br>")
+            items.append(f'<div class="msg">{avt}<div>'
+                         f'<div class="mhead">{who}'
+                         f'<span class="mtime">{m["ts"].strftime("%H:%M")}</span></div>'
+                         f'<div class="mtext">{body}</div></div></div>')
+        H(f'<div class="feed">{"".join(reversed(items))}</div>')
+    st.write("")
+
+    q1, q2, q3, q4 = st.columns(4)
+    quick = None
+    if q1.button("📋 Resumo do projeto", key=f"tq1_{p['id']}", use_container_width=True):
+        quick = "Me dá um resumo do projeto"
+    if q2.button("✅ O que está pendente?", key=f"tq2_{p['id']}", use_container_width=True):
+        quick = "O que está pendente no checklist?"
+    if q3.button("📹 Próxima reunião", key=f"tq3_{p['id']}", use_container_width=True):
+        quick = "Quando é a próxima reunião?"
+    if q4.button("📁 Quais arquivos temos?", key=f"tq4_{p['id']}", use_container_width=True):
+        quick = "Quais arquivos temos no projeto?"
+
+    with st.form(f"torreq_{p['id']}", clear_on_submit=True, border=False):
+        c1, c2 = st.columns([6, 1])
+        tq = c1.text_input("Pergunta", placeholder="Pergunte qualquer coisa sobre o projeto…",
+                           label_visibility="collapsed")
+        tsent = c2.form_submit_button("Perguntar ✨", type="primary",
+                                      use_container_width=True)
+    question = quick or (tq.strip() if tsent and tq.strip() else None)
+    if question:
+        think = ("Anil está pensando… ✨" if get_api_key()
+                 else "A Torre está analisando o projeto…")
+        with st.spinner(think):
+            if not get_api_key():
+                time.sleep(0.5)
+            # sync first so the answer sees the latest shared state, then
+            # commit both the question and answer together (merge-safe)
+            sync_from_disk()
+            fresh = get_project(p["id"])
+            if fresh is not None:
+                ask_torre(fresh, question)
+                save_data()
+        st.rerun(scope="fragment")
+
+
 def view_project(p):
     can_edit = (CURRENT_USER == p["created_by"]
                 or role_of(CURRENT_USER) == "direcao")
@@ -2844,54 +3018,7 @@ def view_project(p):
         H('<div class="h3">Pergunte à Torre 🛰</div>')
         st.caption(chat_note)
 
-        if p["torre_chat"]:
-            feed = ""
-            for m in p["torre_chat"]:
-                if m["who"] == "torre":
-                    src = ("✨ Anil" if m.get("via") == "claude" else "regras locais")
-                    who = ('<span class="mname">Torre</span>'
-                           f'<span class="myou">{src}</span>')
-                    avt = ('<span class="avt avt-torre" style="width:34px;height:34px;'
-                           'font-size:14px;">✈</span>')
-                else:
-                    who = (f'<span class="mname">{esc(m["author"])}</span>'
-                           + ('<span class="myou">(você)</span>'
-                              if m["author"] == CURRENT_USER else ""))
-                    avt = avatar(m["author"], 34, 12)
-                body = esc(m["text"]).replace("\n", "<br>")
-                feed += (f'<div class="msg">{avt}<div>'
-                         f'<div class="mhead">{who}'
-                         f'<span class="mtime">{m["ts"].strftime("%H:%M")}</span></div>'
-                         f'<div class="mtext">{body}</div></div></div>')
-            H(f'<div class="feed">{feed}</div>')
-        st.write("")
-
-        q1, q2, q3, q4 = st.columns(4)
-        quick = None
-        if q1.button("📋 Resumo do projeto", key=f"tq1_{p['id']}", use_container_width=True):
-            quick = "Me dá um resumo do projeto"
-        if q2.button("✅ O que está pendente?", key=f"tq2_{p['id']}", use_container_width=True):
-            quick = "O que está pendente no checklist?"
-        if q3.button("📹 Próxima reunião", key=f"tq3_{p['id']}", use_container_width=True):
-            quick = "Quando é a próxima reunião?"
-        if q4.button("📁 Quais arquivos temos?", key=f"tq4_{p['id']}", use_container_width=True):
-            quick = "Quais arquivos temos no projeto?"
-
-        with st.form(f"torreq_{p['id']}", clear_on_submit=True, border=False):
-            c1, c2 = st.columns([6, 1])
-            tq = c1.text_input("Pergunta", placeholder="Pergunte qualquer coisa sobre o projeto…",
-                               label_visibility="collapsed")
-            tsent = c2.form_submit_button("Perguntar ✨", type="primary",
-                                          use_container_width=True)
-        question = quick or (tq.strip() if tsent and tq.strip() else None)
-        if question:
-            think = ("Anil está pensando… ✨" if get_api_key()
-                     else "A Torre está analisando o projeto…")
-            with st.spinner(think):
-                if not get_api_key():
-                    time.sleep(0.5)
-                ask_torre(p, question)
-            st.rerun()
+        _torre_chat_live(p["id"])
 
     # ── Objetivos (checklist estilo cowork) ───────────────────────────────
     with tab_obj:
@@ -3072,56 +3199,7 @@ def view_project(p):
 
     # ── Conversas (Slack-like) ────────────────────────────────────────────
     with tab_chat:
-        ch_col, new_col = st.columns([4, 1.1])
-        channels = list(p["channels"].keys())
-        with ch_col:
-            channel = st.radio("canais", channels, horizontal=True,
-                               format_func=lambda c: f"#  {c}",
-                               key=f"ch_{p['id']}", label_visibility="collapsed")
-        with new_col:
-            with st.popover("＋ canal", use_container_width=True):
-                with st.form(f"newch_{p['id']}", clear_on_submit=True, border=False):
-                    cname = st.text_input("Nome do canal", placeholder="ex.: contratos")
-                    ch_ok = st.form_submit_button("Criar canal", type="primary")
-                if ch_ok:
-                    slug = slugify(cname)
-                    if slug and slug not in p["channels"]:
-                        p["channels"][slug] = []
-                        st.toast(f"Canal #{slug} criado.", icon="💬")
-                        st.rerun()
-
-        if p["connectors"]["slack"]["connected"]:
-            st.caption(f"💬 Canais espelhados no Slack do time "
-                       f"({p['connectors']['slack']['detail']}) — sincronização simulada.")
-
-        msgs = p["channels"][channel]
-        if not msgs:
-            H('<div class="empty"><div class="big">💬</div>Canal novinho em folha.<br>'
-              'Dê o pontapé inicial abaixo. ✈️</div>')
-        else:
-            feed = ""
-            last_day = None
-            for m in msgs:
-                d = day_label(m["ts"])
-                if d != last_day:
-                    feed += f'<div class="daysep"><hr><span>{esc(d)}</span><hr></div>'
-                    last_day = d
-                you = '<span class="myou">(você)</span>' if m["author"] == CURRENT_USER else ""
-                feed += (f'<div class="msg">{avatar(m["author"], 34, 12)}<div>'
-                         f'<div class="mhead"><span class="mname">{esc(m["author"])}</span>{you}'
-                         f'<span class="mtime">{m["ts"].strftime("%H:%M")}</span></div>'
-                         f'<div class="mtext">{esc(m["text"])}</div></div></div>')
-            H(f'<div class="feed">{feed}</div>')
-
-        with st.form(f"send_{p['id']}_{channel}", clear_on_submit=True, border=False):
-            c1, c2 = st.columns([6, 1])
-            txt = c1.text_input("Mensagem", key=f"msg_{p['id']}_{channel}",
-                                placeholder=f"Mensagem para #{channel}",
-                                label_visibility="collapsed")
-            sent = c2.form_submit_button("Enviar ➤", type="primary", use_container_width=True)
-        if sent and txt.strip():
-            msgs.append(_msg(CURRENT_USER, txt.strip(), 0))
-            st.rerun()
+        _conversas_live(p["id"])
 
     # ── Arquivos (Drive-like) ─────────────────────────────────────────────
     with tab_files:
@@ -3745,6 +3823,7 @@ def scroll_top_on_nav():
 
 
 scroll_top_on_nav()
+sync_from_disk()   # pick up what other sessions saved (multi-user realtime)
 
 if not st.session_state.get("user"):
     view_login()

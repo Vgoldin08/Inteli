@@ -15,3 +15,6 @@ FullyFunc/
 
 # config local do Claude Code (permissões desta máquina)
 .claude/settings.local.json
+
+# segundo backup congelado local — não faz parte do deploy
+FullyFunc2/
