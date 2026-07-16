@@ -260,6 +260,36 @@ def H(markup):
     st.markdown(markup, unsafe_allow_html=True)
 
 
+# Marca da Torre — mosaico de retângulos coloridos (estilo Azul), recriado
+# como SVG inline para embutir sem depender de arquivo externo (deploy-safe).
+_BRAND_RECTS = [
+    (8, 9, 28.6, 26.8, "#35B4D8"), (42, 8, 26.6, 28.1, "#4E4B9E"),
+    (25, 0, 11.5, 15, "#4CA82E"), (51, 0, 9.4, 14.8, "#C2D840"),
+    (62, 8, 6, 6.8, "#4E4B9E"), (68, 15, 11.5, 18.2, "#A9D8C9"),
+    (80, 18, 8.8, 19.3, "#FCE500"), (88.5, 21, 6.8, 9.4, "#EC2E7B"),
+    (95, 25.5, 4.7, 5, "#7B1E7A"), (0, 34, 22, 7.8, "#F5A800"),
+    (22, 36, 14, 13, "#3E7C87"), (35, 36, 24.5, 25.5, "#D7EFE6"),
+    (60, 27, 8.3, 21.9, "#A9DBA9"), (87.5, 30.7, 8.3, 4.7, "#F5C400"),
+    (71, 37.5, 16.7, 27.6, "#1B8FC4"), (87.5, 34, 4.7, 4, "#A9C4E0"),
+    (92, 37.5, 6.8, 5.7, "#7AC47A"), (92, 43.7, 6.8, 4.2, "#EC0000"),
+    (60, 49, 11, 16.1, "#123C8C"), (39.6, 61.5, 16.7, 17.7, "#C41E96"),
+    (67.7, 52.6, 19.8, 15.1, "#F59E1E"), (58.9, 67.2, 15.6, 12, "#8C1E6E"),
+    (75, 75, 9.4, 3.1, "#A9C4E0"), (67.2, 77.6, 7.8, 2.6, "#EC0000"),
+    (49.5, 77.6, 17.7, 8.3, "#4EC4C4"), (53.6, 85.9, 10.9, 6.8, "#A9C4E0"),
+    (44.3, 90, 15.1, 10, "#F54100"),
+]
+
+
+def brand_mark(size=40, radius=11, bg="transparent"):
+    rects = "".join(
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>'
+        for x, y, w, h, c in _BRAND_RECTS)
+    return (f'<svg viewBox="-2 -2 104 104" width="{size}" height="{size}" '
+            f'xmlns="http://www.w3.org/2000/svg" '
+            f'style="border-radius:{radius}px;background:{bg};display:block;">'
+            f'{rects}</svg>')
+
+
 def avatar(name, size=34, font=13):
     """Round initials avatar with a stable brand-family color."""
     parts = [p for p in name.split() if p]
@@ -386,10 +416,10 @@ div[data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"]:hover {
 .topbar {display: flex; justify-content: space-between; align-items: center;
   padding: 4px 2px 16px 2px;}
 .brand {display: flex; align-items: center; gap: 11px;}
-.brand-logo {width: 40px; height: 40px; border-radius: 12px; display: flex;
-  align-items: center; justify-content: center; font-size: 20px; color: #fff;
-  background: linear-gradient(135deg, #072452 0%, #0A5BC4 60%, #009FE0 100%);
-  box-shadow: 0 4px 12px rgba(7,36,82,.28);}
+.brand-logo {width: 44px; height: 44px; border-radius: 12px; display: flex;
+  align-items: center; justify-content: center; background: #fff; padding: 4px;
+  box-shadow: 0 4px 12px rgba(7,36,82,.16); border: 1px solid #E3ECF8;}
+.brand-logo svg {width: 100%; height: 100%;}
 .brand-name {font-family: 'Space Grotesk', sans-serif; font-weight: 700;
   letter-spacing: -0.3px; color: #0B2A5B; font-size: 16px; line-height: 1.15;}
 .brand-sub {color: #6A7A93; font-size: 11.5px; letter-spacing: .4px;}
@@ -2651,7 +2681,7 @@ def render_briefing(where):
 def topbar():
     me = PEOPLE[CURRENT_USER]
     H(f'<div class="topbar">'
-      f'<div class="brand"><div class="brand-logo">✈</div>'
+      f'<div class="brand"><div class="brand-logo">{brand_mark(40)}</div>'
       f'<div><div class="brand-name">Torre de Controle Azul</div>'
       f'<div class="brand-sub">espaço de projetos</div></div></div>'
       f'<div class="userchip">{avatar(CURRENT_USER, 32, 12)}'
@@ -3870,6 +3900,9 @@ def view_notifications():
 def view_login():
     H('<div class="hero" style="text-align:center;padding:40px 30px 34px 30px;">'
       '<div class="plane">✈</div>'
+      f'<div style="display:inline-flex;background:#fff;border-radius:16px;'
+      f'padding:10px;margin-bottom:14px;box-shadow:0 8px 24px rgba(7,36,82,.22);">'
+      f'{brand_mark(76, radius=8)}</div>'
       '<div class="kicker">Torre de Controle Azul</div>'
       '<h1 style="font-size:34px;">Quem está embarcando hoje?</h1>'
       '<p style="margin:0 auto;">Escolha seu assento. Líderes e direção criam projetos, a '
