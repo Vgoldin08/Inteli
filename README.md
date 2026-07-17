@@ -1,18 +1,17 @@
 # ✈ Torre de Controle Azul — espaço de projetos
 
-Equipe:
+-Equipe G6:
 
-
-Gabriela S.
-Julia D.
-Pedro P.
-Matteus F.
-Gabriel O.
-gabriel Y.
-Martin T.
-Jodiberto D.
-Vicente G.
-Diego E.
+Gabriela Saikali  
+Júlia Dantas  
+Pedro Paz  
+Matteus Fiorani  
+Martin Fernandes  
+Gabriel Oliveira  
+Jodiberto Dall Oglio  
+Vicente Goldin  
+Diego Esposito  
+Gabriel Yshiy  
 
 
 Plataforma interna (conceito, case Azul) onde cada projeto nasce e vive em um lugar só —
