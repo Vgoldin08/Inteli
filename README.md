@@ -1,6 +1,8 @@
 # ✈ Torre de Controle Azul — espaço de projetos
 
-Equipe
+Equipe:
+
+
 Gabriela S.
 Julia D.
 Pedro P.
