@@ -1,5 +1,18 @@
 # ✈ Torre de Controle Azul — espaço de projetos
 
+Equipe
+Gabriela S.
+Julia D.
+Pedro P.
+Matteus F.
+Gabriel O.
+gabriel Y.
+Martin T.
+Jodiberto D.
+Vicente G.
+Diego E.
+
+
 Plataforma interna (conceito, case Azul) onde cada projeto nasce e vive em um lugar só —
 como uma pasta de Drive e um servidor de Slack que nasceram juntos. A IA da casa se chama
 **Anil ✨** — azul-anil, como o céu.
